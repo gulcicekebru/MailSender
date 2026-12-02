@@ -1,0 +1,156 @@
+﻿@using MailSender.Services
+@using MailSender.Model
+@inject MailSender.Services.CustomerService customerService
+@inject MailSender.Services.GroupService groupService
+@inject MailSender.Services.MailTemplateService mailTemplateService
+@page "/customer"
+@rendermode InteractiveServer
+
+<h3>AddCustomers</h3>
+<EditForm class="edit-from-add" Model="@customer" Context="myFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => AddCustomer())" FormName="CustomerAddingForm">
+    <DataAnnotationsValidator />
+
+    <label class="add-text">Add New Customer</label>
+    <div class="form-group">
+
+        <label for="name" class="form-label">Name</label>
+        <InputText id="name" @bind-Value="@customer.CustomerName" class="form-control" @bind:event="oninput" placeholder="Enter customer name" />
+    </div>
+    <div class="form-group">
+        <label for="lastName" class="form-label">Last Name</label>
+        <InputText id="lastName" @bind-Value="@customer.Email" class="form-control" @bind:event="oninput" placeholder="Enter customer email" />
+    </div>
+    <button type="submit" class="btn-add">Add Customer</button>
+    <button type="button" @onclick="ClearForm" class="btn-clear">Clear</button>
+
+
+</EditForm>
+<br />
+<h3>AddGroup</h3>
+<EditForm class="edit-from-add" Model="@group" Context="myFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => AddGroup())" FormName="GroupAddingForm">
+    <DataAnnotationsValidator />
+
+    <label class="add-text">Add New Group</label>
+    <div class="form-group">
+
+        <label for="groupname" class="form-label">Name</label>
+        <InputText id="groupname" @bind-Value="@group.GroupName" class="form-control" @bind:event="oninput" placeholder="Enter group name" />
+    </div>
+    <button type="submit" class="btn-add">Add Group</button>
+    <button type="button" @onclick="ClearForm" class="btn-clear">Clear</button>
+
+
+</EditForm>
+
+<div class="modal-column">
+    <label class="text-label">Customer</label>
+    <InputSelect class="select-form" @bind-Value="addedCustomer">
+        <option value="0">Select Customer</option>
+        @foreach (var customer in customerList)
+        {
+            <option value="@customer.CustomerId">@customer.CustomerName</option>
+        }
+    </InputSelect>
+</div>
+<div class="modal-column">
+    <label class="text-label">Select Course</label>
+    <InputSelect class="select-form" @bind-Value="addedGroup">
+        <option value="0">Select Group</option>
+        @foreach (var group in groupList)
+        {
+            <option value="@group.GroupId">@group.GroupName</option>
+        }
+    </InputSelect>
+    
+    <button class="add-btn" type="button" @onclick="@(() => EnrollCustomer(addedCustomer, addedGroup))">+ Add</button>
+</div>
+
+
+
+
+
+@code {
+    private Customer customer = new();
+    private int addedCustomer = new();
+    private List<Customer> customerList = new();
+    private Group group = new();
+    private int addedGroup = new();
+    private List<Group> groupList = new();
+    private List<string> errorList = new();
+    bool isErrorModalOpen = false;
+    private List<CustomerGroup> customerAndGroupList = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // await GetUpdatedList();
+
+        customerList = await customerService.GetCustomersAsync();
+        groupList = await groupService.GetGroupsAsync();
+
+    }
+
+    private async Task AddCustomer()
+    {
+        await customerService.AddCustomer(customer);
+        ClearForm();
+    }
+    private void AddErrorMessagetoList(EditContext context)
+    {
+        errorList = context.GetValidationMessages().ToList();
+
+        isErrorModalOpen = errorList.Count > 0;
+
+    }
+
+    private async Task AddGroup()
+    {
+        await groupService.AddGroup(group);
+        ClearGroupForm();
+
+    }    
+
+    private void ClearForm()
+    {
+        if (string.IsNullOrWhiteSpace(customer.CustomerName) && string.IsNullOrWhiteSpace(customer.Email))
+        {
+            // notificationService.AddNotification(new Notification(true, 2, "Fields already empty."));
+        }
+        customer = new Customer();
+        customer.CustomerName = string.Empty;
+        customer.Email = string.Empty;
+
+    }
+
+    private void ClearGroupForm()
+    {
+        if (string.IsNullOrWhiteSpace(group.GroupName))
+        {
+            // notificationService.AddNotification(new Notification(true, 2, "Fields already empty."));
+        }
+        group = new Group();
+        group.GroupName = string.Empty;
+       
+        
+
+    }
+    private async Task EnrollCustomer(int customerId, int groupId)
+    {
+        try
+        {
+            await customerService.EnrollCustomerAsync(customerId, groupId);
+            customerAndGroupList = await customerService.GetEnrollmentsAsync();
+            // errorMessage = "";
+            // isErrorModalOpen = false;
+        }
+        catch (Exception ex)
+        {
+            // errorMessage = ex.Message;
+            // errorList.Add(errorMessage);
+            // isErrorModalOpen = true;
+        }
+
+        // await RefreshStatistics();
+        // await GetUpdatedList();
+
+    }
+}

@@ -1,0 +1,365 @@
+﻿@page "/"
+@rendermode InteractiveServer
+
+@using MailSender.Model
+@using MailSender.Services
+@using MudBlazor
+
+@inject MailSender.Services.CustomerService customerService
+@inject MailSender.Services.GroupService groupService
+@inject MailSender.Services.MailTemplateService mailTemplateService
+
+<MudPopoverProvider />
+
+<div class="main-div">
+    <div class="header-div">
+        <h3>
+            <i class="bi bi-send" style="color:purple"></i>
+            Mail Sender</h3>
+        <label style="margin-left:35px;">Send bulk emails by selecting groups or individuals, using either a template or custom content.</label>
+    </div>
+    <div class="icerik-div">
+        <div class="left-div">
+            <div class="icerik-bir-div">
+                <div class="receivers-icon">
+                    <i class="bi bi-1-circle-fill" style="color:purple"></i>
+                </div>
+                <div class="pick-receivers-div">                  
+                    <h5 class="select-receiver">Select Receivers</h5>
+                    <div class="btn-select">
+                        <button type="button" 
+                            class="btn @(selectedReceiver == "Group" ? "btn-send-with-group-selected" : "btn-send-with-group")"
+                            @onclick='() => SelectType("Group")';
+                        > Send With Group</button>
+                        <button type="button" 
+                            class="btn @(selectedReceiver == "Person" ? "btn-send-person-selected" : "btn-send-person")"
+                            @onclick='() => SelectType("Person")'
+                        >Send With Select Person</button>
+                    </div>
+                    <div class="receivers-form">
+                        
+                        <div class="mud-select-div"> 
+
+                            @if (selectedReceiver == "Group")
+                            {
+                                <div class="mud-group">
+                                    <MudSelect T="int" Label="Select Groups" ToStringFunc="@GetGroupName" MultiSelection="true" @bind-SelectedValues="@selectedGroups">
+                                        @foreach (var group in addedGroups)
+                                        {
+                                            <MudSelectItem T="int" Value="@group.GroupId">@group.GroupName</MudSelectItem>
+                                        }
+                                    </MudSelect>
+
+                                </div>
+
+                                <div class="receivers-div">
+                                    <div class="receivers-header">
+                                        <h6 class="header-selected-receivers">Selected Receivers</h6>
+                                        <button type="button" @onclick="RemoveAllGroups" class="btn-delete-all">Delete All</button>
+                                    </div>
+                                    <div class="selected-customers">
+                                        @foreach (var group in addedGroups.Where(x => selectedGroups.Contains(x.GroupId)))
+                                        {
+                                            <div class="customer-chip">
+
+                                                <i class="bi bi-check-square-fill"></i>
+
+                                                <span>
+                                                    @group.GroupName
+                                                </span>
+
+                                                <button type="button"
+                                                        class="remove-customer"
+                                                        @onclick="() => RemoveGroup(group)">
+                                                    <i class="bi bi-x"></i>
+                                                </button>
+
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            else if (selectedReceiver == "Person")
+                            {
+                                <div class="mud-group">
+                                <MudSelect T="int" Label="Select Persons" ToStringFunc="@GetPersonName" MultiSelection="true" @bind-SelectedValues="@selectedPersons">
+                                    @foreach (var person in addedCustomers)
+                                    {
+                                        <MudSelectItem T="int" Value="@person.CustomerId">@person.CustomerName</MudSelectItem>
+                                    }
+                                </MudSelect>
+                                </div>
+
+                                <div class="receivers-div">
+                                    <div class="receivers-header">
+                                        <h6 class="header-selected-receivers">Selected Receivers</h6>
+                                        <button type="button" @onclick="RemoveAllGroups" class="btn-delete-all">Delete All</button>
+                                    </div>
+                                    <div class="selected-customers">
+                                        @foreach (var customer in addedCustomers.Where(x => selectedPersons.Contains(x.CustomerId)))
+                                        {
+                                            <div class="customer-chip">
+
+                                                <i class="bi bi-check-square-fill"></i>
+
+                                                <span>
+                                                    @customer.CustomerName
+                                                </span>
+
+                                                <button type="button"
+                                                        class="remove-customer"
+                                                        @onclick="() => RemovePerson(customer)">
+                                                    <i class="bi bi-x"></i>
+                                                </button>
+
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <hr style="border:solid; border-color: lightgray; border-radius: 5px; margin-right:40px; margin-left:40px;" />
+            <div class="icerik-iki-div">
+                <div class="mail-content-icon">
+                    <i class="bi bi-2-circle-fill" style="color:purple"></i>
+                </div>
+                <div class="mail-content">
+                    <h5>Prepare Mail Content</h5>
+                    <div class="mail-template-row">
+                        <EditForm class="edit-from-add" Model="@mailTemplate" Context="myFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => SendMail())" FormName="MailContentTemplateAddingForm">
+                            <DataAnnotationsValidator />
+
+                            <div class="form-group">
+
+                                <label for="name" class="form-label">Template Name</label>
+
+                                <MudSelect T="int" Label=" " ToStringFunc="@GetMailTemplateName" MultiSelection="false" @bind-Value="@chosenMailTemplate">
+                                    @foreach (var mailTemplate in mailTemplateList)
+                                    {
+                                        <MudSelectItem T="int" Value="@mailTemplate.TemplateId">@mailTemplate.TemplateName</MudSelectItem>
+                                    }
+                                </MudSelect>
+
+                                <button type="button" @onclick="(() => ApplyTemplate())" class="apply-btn">Apply Template</button>
+                            </div>
+                            <div class="form-group">
+                                <label for="subject" class="form-label">Subject</label>
+                                <InputText id="subject" @bind-Value="@mailTemplate.Subject" class="form-control" placeholder="Enter mail subject" />
+                                
+                            </div>
+                            <div class="form-group">
+                                <label for="content" class="form-label">Mail Content</label>
+                                <textarea id="content" @bind="@mailTemplate.TemplateText" class="form-control"  placeholder="Enter mail content" />
+                            </div>
+                            <div class="buttons-prepare">
+                                <button type="button" class="btn-cancel">Save Draft</button>
+                                <button type="submit" class="btn-save">Send</button>
+                            </div>
+
+                        </EditForm>
+                    </div>
+                </div>
+                <div></div>
+            </div>
+                
+            
+        </div>
+        <div class="right-div">
+            <div class="mail-sablon">
+                <div class="mail-temp-icon">
+                    <i class="bi bi-file-earmark-text" style="color:purple"></i>
+                </div>
+                <div class="mail-temp-form">
+                    <h5>Mail Templates</h5>
+                    <div class="search-and-new">
+                        <input class="form-control-s" type="text" @bind="searchingText" @bind:event="oninput" placeholder="Search..." @bind:after="SearchMailTemplates" />
+                        <button class="new-template-btn">+ New Template</button>
+                    </div>
+                    <div>
+                        @foreach (var mailTemplate in mailTemplateList)
+                        {
+                            <MailListComponent MailName="@mailTemplate.TemplateName"></MailListComponent>
+                        }
+
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="new-mail">
+                <h5>New Mail Template</h5>
+                <EditForm class="edit-from-add" Model="@newMailTemplate" Context="myFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => AddMailTemplate())" FormName="NewMailTemplateAddingForm">
+                    <DataAnnotationsValidator />
+
+                    <div class="form-group">
+
+                        <label for="name" class="form-label">Template Name</label>
+                        <InputText id="name" @bind-Value="@newMailTemplate.TemplateName" class="form-control" @bind:event="oninput" placeholder="Enter template name" />
+                    </div>
+                    <div class="form-group">
+                        <label for="subject" class="form-label">Subject</label>
+                        <InputText id="subject" @bind-Value="@newMailTemplate.Subject" class="form-control" @bind:event="oninput" placeholder="Enter mail subject" />
+                    </div>
+                    <div class="form-group">
+                        <label for="content" class="form-label">Mail Content</label>
+                        <textarea id="content" @bind="@newMailTemplate.TemplateText" class="form-control" @bind:event="oninput" placeholder="Enter mail content" />
+                    </div>
+                    <div class="buttons-prepare">
+                        <button type="button" @onclick="ClearMailForm" class="btn-cancel">Cancel</button>
+                        <button type="submit" class="btn-save">Save</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+
+
+@code {
+    private bool isVisible = true;
+    private Group addedGroup = new();
+    private List<Customer> addedCustomers = new();
+    private List<Group> addedGroups = new();
+    private IReadOnlyCollection<int> selectedGroups = new HashSet<int>();
+    private IReadOnlyCollection<int> selectedPersons = new HashSet<int>();
+    private List<string> errorList = new();
+    private bool isErrorModalOpen = false; 
+    private string selectedReceiver = "Group";
+    private MailTemplate mailTemplate = new();
+    private MailTemplate newMailTemplate = new();
+    private string searchingText = string.Empty;
+    private List<MailTemplate> mailTemplateList = new List<MailTemplate>();
+    private int chosenMailTemplate;
+    private List<Customer> mailSendingCustomers = new();
+    private List<string> sendingEmails = new();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        // await GetUpdatedList();
+
+        addedCustomers = await customerService.GetCustomersAsync();
+        addedGroups = await groupService.GetGroupsAsync();
+        mailTemplateList = await mailTemplateService.GetTemplates();
+
+        StateHasChanged();
+
+    }
+    private async Task AddErrorMessagetoList()
+    {
+
+    }
+
+    private async Task SaveGroup(Group newGroup)
+    {
+
+    }
+
+    private void AddErrorMessagetoList(EditContext context)
+    {
+        errorList = context.GetValidationMessages().ToList();
+
+        isErrorModalOpen = errorList.Count > 0;
+
+    }
+
+    private string GetGroupName(int groupId)
+    {
+        return addedGroups
+            .FirstOrDefault(x => x.GroupId == groupId)
+            ?.GroupName ?? "";
+    }
+    private string GetMailTemplateName(int mailTemplateId)
+    {
+        return mailTemplateList
+        .FirstOrDefault(x => x.TemplateId == mailTemplateId)
+        ?.TemplateName ?? "";
+    }
+    private string GetPersonName(int personId)
+    {
+        return addedCustomers
+            .FirstOrDefault(x => x.CustomerId == personId)
+            ?.CustomerName ?? "";
+    }
+
+    private void RemoveGroup(Group group)
+    {
+        selectedGroups = selectedGroups
+    .Where(x => x != group.GroupId)
+    .ToHashSet();
+    }
+
+    private void RemovePerson(Customer customer)
+    {
+        selectedPersons = selectedPersons
+    .Where(x => x != customer.CustomerId)
+    .ToHashSet();
+    }
+
+
+    private void RemoveAllGroups()
+    {
+        selectedGroups = new HashSet<int>();
+    }
+
+    private void SelectType(string type)
+    {
+        selectedReceiver = type;
+
+    }
+    private async Task AddMailTemplate()
+    {
+        if(mailTemplate != null)
+        {
+            await mailTemplateService.AddTemplate(mailTemplate);
+            ClearMailForm();
+        }
+        StateHasChanged();
+    }
+    private void ClearMailForm()
+    {
+        mailTemplate.TemplateName = "";
+        mailTemplate.Subject = "";
+        mailTemplate.TemplateText = "";
+    }
+    private void SearchMailTemplates()
+    {
+        //Mail templateler arasında search yapılacak.
+    }
+    private async Task ApplyTemplate()
+    {
+        var selectedMailTemplate = await mailTemplateService.GetTemplateById(chosenMailTemplate);
+        if(selectedMailTemplate != null)
+        {
+            mailTemplate.TemplateName = selectedMailTemplate.TemplateName;
+            mailTemplate.Subject = selectedMailTemplate.Subject;
+            mailTemplate.TemplateText = selectedMailTemplate.TemplateText;
+            StateHasChanged();
+        }
+    }
+
+    private async Task SendMail()
+    {
+        if (selectedGroups != null && selectedReceiver ==" Group")
+        {
+            foreach(var selectedGroup in selectedGroups)
+            {
+                mailSendingCustomers = await customerService.GetCustomersByGroupId(selectedGroup);
+            }
+        }
+        if(selectedPersons != null && selectedReceiver == "Person")
+        {
+            foreach(var selectedPerson in selectedPersons)
+            {
+                sendingEmails = await customerService.GetEmailsById(selectedPerson);
+            }
+        }
+
+    }
+}

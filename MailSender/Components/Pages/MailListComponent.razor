@@ -1,0 +1,30 @@
+﻿
+﻿<div class="card shadow-sm h-100">
+    <div class="card-body" style="display: flex; flex-direction:row;">
+        @* İkon Alanı *@
+
+        <div class="mail-div" style="flex:15;">
+            <h6 class="card-subtitle mb-1 text-muted">
+                <i class="@IconClass" style="color:purple; padding-left:3px; padding-right:10px"></i>
+                @MailName</h6>
+        </div>
+        <div style="flex:1;">
+            <button type="button">
+            <i class="@IconClassEdit" style="color:rebeccapurple"></i>
+            </button>
+        </div>
+        <div style="flex:1;">
+            <button type="button">
+                <i class="@IconClassDelete" style="color:rebeccapurple"></i>
+            </button>
+        </div>
+</div>
+</div>
+
+@code {
+    [Parameter] public string MailName { get; set; } = "Başlık";
+    [Parameter] public string IconClass { get; set; } = "bi bi-envelope";
+    [Parameter] public string IconClassEdit { get; set; } = "bi bi-pencil";
+    [Parameter] public string IconClassDelete { get; set; } = "bi bi-trash";
+
+}

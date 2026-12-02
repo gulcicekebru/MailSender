@@ -1,0 +1,361 @@
+﻿.main-div{
+    display:flex;
+    flex-direction:column;
+}
+.header-div{
+    flex:1;
+    margin-bottom:20px;
+}
+.icerik-div{
+    flex:8;
+    display:flex;
+    flex-direction:row;
+}
+.left-div {
+    flex: 3;
+    border: solid;
+    border-color: lightgray;
+    border-radius: 20px;
+}
+.right-div {
+    flex: 2;
+    margin-left: 50px;
+    border: solid;
+    border-color: lightgray;
+    border-radius: 20px;
+}
+.icerik-bir-div{
+    display:flex;
+    flex-direction:row;
+    padding-bottom:20px;
+    padding-top:20px;
+    padding-left:20px;
+    padding-right:20px;
+}
+.pick-receivers-div{
+/*    border:solid;
+    border-color:red;*/
+    flex:5;
+    display:flex;
+    flex-direction:column;
+    padding-left:30px;
+    padding-right:20px;
+
+}
+.btn-select {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    margin-bottom: 20px;
+    padding-left: 10px;
+}
+.receivers-form{
+    display:flex;
+    flex-direction:column;
+    flex:3;
+}
+
+
+.btn-send-with-group-selected {
+    flex: 1;
+    background-color: #e0beff;
+    border: solid;
+    border-color:#41365B;
+    color: black;
+    padding: 5px 15px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 10px;
+    margin-right: 10px;
+}
+
+.btn-send-with-group {
+    flex: 1;
+    background-color: #F0EAFB;
+    border: solid;
+    border-color: #41365B;
+    color: black;
+    padding: 5px 15px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 10px;
+    margin-right: 10px;
+}
+.btn-send-person-selected {
+    flex: 1;
+    background-color: #e0beff;
+    border: solid;
+    border-color: #41365B;
+    color: black;
+    padding: 5px 15px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 10px;
+    margin-right: 10px;
+}
+.btn-send-person {
+    flex: 1;
+    background-color: #F0EAFB;
+    border: solid;
+    border-color: #41365B;
+    color: black;
+    padding: 5px 15px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 10px;
+    margin-right: 10px;
+}
+
+.receivers-div{
+    display:flex;
+    flex-direction:column;
+}
+.receivers-header{
+    display:flex;
+    flex-direction:row;
+/*    border:solid;
+    border-color:blue;*/
+}
+.btn-delete-all {
+    flex:2;
+    margin-left:auto;
+    margin-right:0px;
+}
+.header-selected-receivers{
+    flex:5;
+    margin-right:200px;
+}
+.receivers-icon{
+    width:30px;
+}
+.bi-1-circle-fill{
+    margin-top:0;
+    font-size:30px;
+}
+
+.selected-customers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.customer-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #F0EAFB;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #29243D;
+}
+
+    .customer-chip .bi-check-square-fill {
+        color: #7045D5;
+        font-size: 18px;
+    }
+
+.remove-customer {
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: #41365B;
+    font-size: 18px;
+}
+
+    .remove-customer:hover {
+        color: #DC3545;
+    }
+h5{
+    font-family:Arial;
+    font-weight:bold;
+}
+h3 {
+    font-family: Arial;
+    font-weight: bold;
+}
+h6 {
+    font-family: Arial;
+    font-weight: bold;
+}
+.receivers-div {
+    border: solid;
+    border-color: lightgray;
+    padding: 10px 10px 10px 10px;
+    border-radius:10px;
+}
+.mud-select-div {
+
+    padding: 10px 10px 10px 10px;
+    border-radius: 10px;
+    margin-bottom:20px;
+}
+.mud-group {
+    padding: 10px 10px 10px 10px;
+    border: solid;
+    border-color: lightgray;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+    .mud-group ::deep .mud-input-label {
+        font-family: Arial !important;
+        font-size: 18px !important;
+        font-weight: bold !important;
+    }
+.select-receiver{
+    padding-left:10px;
+}
+.icerik-iki-div{
+    display:flex;
+    flex-direction:row;
+}
+.mail-content-icon {
+
+    border-radius: 10px;
+    padding-bottom: 20px;
+    padding-top: 20px;
+    padding-left: 20px;
+    padding-right: 20px;  
+    width: 30px ;
+    font-size:xx-large;
+    display:flex;
+    flex-direction:column;
+}
+.mail-content {
+    padding-bottom: 20px;
+    padding-top: 20px;
+    padding-left: 50px;
+    padding-right: 20px;
+    flex: 5;
+    display:flex;
+    flex-direction:column;       
+}
+.mail-template-row{
+    flex:1;
+
+
+}
+.mail-subject-row {
+    flex: 1;
+}
+.apply-btn{
+    border-radius:10px;
+    border:solid;
+    background-color:#f0e0ff;
+    color: #5e35c0;
+    flex:1;
+}
+.new-mail{
+
+
+}
+.mail-sablon {
+    display:flex;
+    flex-direction:row;
+    padding-top:20px;
+}
+.mail-temp-icon{
+    width:30px;
+    font-size:xx-large;
+    padding-left:20px;
+}
+.mail-temp-form{
+    margin-left:40px;
+    flex:1;
+    padding-right:20px;
+    padding-bottom:30px;
+}
+.form-control-s {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border-style: solid;
+    border-color: gray;
+    flex: 10;
+}
+.new-template-btn{
+    flex:8;
+    margin-left:200px;
+    border:solid;
+    border-color: lightgray;
+    border-radius:10px;
+    color:white;
+    background-color:purple;
+    
+}
+.search-and-new{
+    display:flex;
+    flex-direction:row;
+}
+.new-mail{
+    border:solid;
+    border-color: lightgray;
+    border-radius: 20px;
+    padding-left:70px;
+    padding-top:20px;
+    padding-right:20px;
+    padding-bottom:20px;
+    margin:10px 20px 10px 70px;
+}
+.btn-save {
+    border: solid;
+    border-color: lightgray;
+    border-radius: 10px;
+    color: white;
+    background-color: purple;
+    margin-left: 10px;
+    padding-right: 20px;
+    padding-left: 20px;
+}
+.btn-cancel {
+    border-radius: 10px;
+    border: solid;
+    background-color: white;
+    color: #5e35c0;
+    margin-left: auto;
+    padding-right: 20px;
+    padding-left:20px;
+}
+.mail-content{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+}
+.buttons-prepare{
+    display:flex;
+    flex-direction:row;
+    margin-top:40px;
+    height:30px;
+
+}
+.form-label{
+    flex:2;
+    margin-right:40px;
+    margin-top:20px;
+    font-weight:bold;
+    
+}
+
+.form-group{
+    display: flex;
+    flex-direction: row;
+    margin-bottom:10px;
+}
+.form-control{
+  
+}
