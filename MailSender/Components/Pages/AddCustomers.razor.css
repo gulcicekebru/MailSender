@@ -1,0 +1,36 @@
+﻿.form-group {
+    display: flex;
+    flex-direction: row;
+    margin-bottom: 10px;
+}
+.form-label {
+    flex: 2;
+    margin-right: 40px;
+    margin-top: 20px;
+    font-weight: bold;
+}
+text-label {
+    margin-right: 40px;
+    margin-top: 20px;
+    font-weight: bold;
+}
+.btn-add {
+    border: solid;
+    border-color: lightgray;
+    border-radius: 10px;
+    color: white;
+    background-color: purple;
+    margin-left: 10px;
+    padding-right: 20px;
+    padding-left: 20px;
+}
+.btn-clear {
+    border-radius: 10px;
+    border: solid;
+    background-color: white;
+    color: #5e35c0;
+    margin-left: auto;
+    padding-right: 20px;
+    padding-left: 20px;
+}
+

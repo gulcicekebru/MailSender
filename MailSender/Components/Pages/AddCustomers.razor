@@ -1,23 +1,22 @@
 ﻿@using MailSender.Services
 @using MailSender.Model
+@using MudBlazor
 @inject MailSender.Services.CustomerService customerService
 @inject MailSender.Services.GroupService groupService
 @inject MailSender.Services.MailTemplateService mailTemplateService
 @page "/customer"
 @rendermode InteractiveServer
 
-<h3>AddCustomers</h3>
+<h3>Add Customers</h3>
 <EditForm class="edit-from-add" Model="@customer" Context="myFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => AddCustomer())" FormName="CustomerAddingForm">
     <DataAnnotationsValidator />
-
-    <label class="add-text">Add New Customer</label>
     <div class="form-group">
 
         <label for="name" class="form-label">Name</label>
         <InputText id="name" @bind-Value="@customer.CustomerName" class="form-control" @bind:event="oninput" placeholder="Enter customer name" />
     </div>
     <div class="form-group">
-        <label for="lastName" class="form-label">Last Name</label>
+        <label for="lastName" class="form-label">Email</label>
         <InputText id="lastName" @bind-Value="@customer.Email" class="form-control" @bind:event="oninput" placeholder="Enter customer email" />
     </div>
     <button type="submit" class="btn-add">Add Customer</button>
@@ -26,11 +25,11 @@
 
 </EditForm>
 <br />
-<h3>AddGroup</h3>
+<h3>Add Group</h3>
 <EditForm class="edit-from-add" Model="@group" Context="myFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => AddGroup())" FormName="GroupAddingForm">
     <DataAnnotationsValidator />
 
-    <label class="add-text">Add New Group</label>
+
     <div class="form-group">
 
         <label for="groupname" class="form-label">Name</label>
@@ -41,7 +40,9 @@
 
 
 </EditForm>
-
+<br />
+<div >
+    <h3>Add Customer To Group</h3>
 <div class="modal-column">
     <label class="text-label">Customer</label>
     <InputSelect class="select-form" @bind-Value="addedCustomer">
@@ -51,6 +52,13 @@
             <option value="@customer.CustomerId">@customer.CustomerName</option>
         }
     </InputSelect>
+
+@*                                  <MudSelect T="int" Label=" " ToStringFunc="@customerService.GetCustomerNames"  MultiSelection="true" @bind-SelectedValues="@selectedCustomers">
+            @foreach (var customer in customerList)
+                                    {
+                                        <MudSelectItem T="int" Value="@customer.CustomerId">@customer.CustomerName</MudSelectItem>
+                                    }
+                                </MudSelect> *@
 </div>
 <div class="modal-column">
     <label class="text-label">Select Course</label>
@@ -62,7 +70,8 @@
         }
     </InputSelect>
     
-    <button class="add-btn" type="button" @onclick="@(() => EnrollCustomer(addedCustomer, addedGroup))">+ Add</button>
+    <button class="btn-add" type="button" @onclick="@(() => EnrollCustomer(addedCustomer, addedGroup))">+ Add</button>
+</div>
 </div>
 
 
@@ -77,8 +86,11 @@
     private int addedGroup = new();
     private List<Group> groupList = new();
     private List<string> errorList = new();
+    private List<string> customerNames = new();
     bool isErrorModalOpen = false;
     private List<CustomerGroup> customerAndGroupList = new();
+    private IReadOnlyCollection<int> selectedCustomers = new HashSet<int>();
+
 
     protected override async Task OnInitializedAsync()
     {
@@ -129,8 +141,8 @@
         }
         group = new Group();
         group.GroupName = string.Empty;
-       
-        
+
+
 
     }
     private async Task EnrollCustomer(int customerId, int groupId)
@@ -153,4 +165,6 @@
         // await GetUpdatedList();
 
     }
+
+
 }

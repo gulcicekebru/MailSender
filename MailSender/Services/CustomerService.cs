@@ -103,15 +103,15 @@ namespace MailSender.Services
 
         public async Task<List<string>> GetEmailsById(int id)
         {
-            using(var _context = _contextFactory.CreateDbContext())
+            using (var _context = _contextFactory.CreateDbContext())
             {
-                var emails = await _context.Customers.Where(x => x.CustomerId == id).Select(y=> y.Email).ToListAsync();
+                var emails = await _context.Customers.Where(x => x.CustomerId == id).Select(y => y.Email).ToListAsync();
 
                 return emails;
             }
         }
 
-        
+
 
         public async Task<List<CustomerGroup>> GetEnrollmentsAsync()
         {
@@ -122,6 +122,15 @@ namespace MailSender.Services
                     Include(x => x.Customer)
                     .Include(x => x.Group)
                     .ToListAsync();
+            }
+        }
+
+        public async Task<List<string>> GetCustomerNames()
+        {
+            using (var _context = _contextFactory.CreateDbContext())
+            {
+                return await _context.Customers.Select(x => x.CustomerName).ToListAsync();
+
             }
         }
     }
