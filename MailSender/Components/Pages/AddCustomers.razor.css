@@ -20,17 +20,139 @@ text-label {
     border-radius: 10px;
     color: white;
     background-color: purple;
-    margin-left: 10px;
     padding-right: 20px;
     padding-left: 20px;
 }
 .btn-clear {
     border-radius: 10px;
     border: solid;
+    border-color:lightgray;
     background-color: white;
     color: #5e35c0;
     margin-left: auto;
     padding-right: 20px;
     padding-left: 20px;
 }
+.receivers-div {
+    display: flex;
+    flex-direction: column;
+}
 
+.receivers-header {
+    display: flex;
+    flex-direction: row;
+    /*    border:solid;
+    border-color:blue;*/
+}
+
+.btn-delete-all {
+    flex: 2;
+    margin-left: auto;
+    margin-right: 0px;
+}
+
+.header-selected-receivers {
+    flex: 5;
+    margin-right: 200px;
+}
+
+.receivers-icon {
+    width: 30px;
+}
+.header-div{
+    display:flex;
+    flex-direction: row;
+    
+}
+.header-icon{
+    font-size:30px;
+
+}
+.header-texts{
+    flex:10;
+    margin-left:20px;
+}
+.container mt-5 {
+    display: flex;
+    justify-content: space-between;
+    flex-direction: row;
+    padding: 0;
+}
+.select-div {  
+    gap:0px;
+    margin-top:20px;
+    flex: 1;
+    margin-bottom: 20px;
+    
+}
+.btn-send-with-customers-selected {
+    flex: 1;
+    background-color: #e0beff;
+    border: solid;
+    border-color: #41365B;
+    color: black;
+    padding: 5px 15px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 10px;
+}
+
+.btn-send-group-selected {
+    flex: 1;
+    background-color: #e0beff;
+    border: solid;
+    border-color: #41365B;
+    color: black;
+    padding: 5px 15px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 10px;
+}
+
+.btn-send-membership-selected {
+    flex: 1;
+    background-color: #e0beff;
+    border: solid;
+    border-color: #41365B;
+    color: black;
+    padding: 5px 15px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 10px;
+}
+
+.btn-send-person {
+    flex: 1;
+    background-color: #F0EAFB;
+    border: solid;
+    border-color: #41365B;
+    color: black;
+    padding: 5px 15px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 10px;    
+}
+.content-div{
+    display:flex;
+    flex-direction:row;
+    gap:20px;
+}
+.customer-table{
+    flex:10;
+}
+.buttons-div{
+    margin-top:20px;
+    font-size:18px;
+}

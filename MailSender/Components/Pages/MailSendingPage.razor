@@ -4,10 +4,14 @@
 @using MailSender.Model
 @using MailSender.Services
 @using MudBlazor
+@using MudExRichTextEditor
+@using MudExRichTextEditor.Types
 
 @inject MailSender.Services.CustomerService customerService
 @inject MailSender.Services.GroupService groupService
 @inject MailSender.Services.MailTemplateService mailTemplateService
+@inject MailSender.Services.EmailService emailService
+
 
 <MudPopoverProvider />
 
@@ -150,9 +154,15 @@
                                 <InputText id="subject" @bind-Value="@mailTemplate.Subject" class="form-control" placeholder="Enter mail subject" />
                                 
                             </div>
-                            <div class="form-group">
+                            <div class="form-mud">
                                 <label for="content" class="form-label">Mail Content</label>
-                                <textarea id="content" @bind="@mailTemplate.TemplateText" class="form-control"  placeholder="Enter mail content" />
+                                <MudExRichTextEdit @bind-Value="@mailTemplate.TemplateText"
+                                                   style="max-width: 100%"
+                                                   Height="800"
+                                                   Immediate="true"
+                                                   Placeholder="Enter mail content..."
+                                                   Tools="@QuillPresets.Standard.Tools"
+                                                   Modules="@QuillPresets.Standard.Modules" />
                             </div>
                             <div class="buttons-prepare">
                                 <button type="button" class="btn-cancel">Save Draft</button>
@@ -203,10 +213,14 @@
                         <label for="subject" class="form-label">Subject</label>
                         <InputText id="subject" @bind-Value="@newMailTemplate.Subject" class="form-control" @bind:event="oninput" placeholder="Enter mail subject" />
                     </div>
-                    <div class="form-group">
-                        <label for="content" class="form-label">Mail Content</label>
-                        <textarea id="content" @bind="@newMailTemplate.TemplateText" class="form-control" @bind:event="oninput" placeholder="Enter mail content" />
-                    </div>
+                    <label for="subject" class="form-label">Mail Content</label>
+                    <MudExRichTextEdit @bind-Value="newMailTemplate.TemplateText"
+                                       Height="250"
+                                       Immediate="true"
+                                       Placeholder="Enter mail content..."
+                                       Tools="@QuillPresets.Standard.Tools"
+                                       Modules="@QuillPresets.Standard.Modules" />
+ 
                     <div class="buttons-prepare">
                         <button type="button" @onclick="ClearMailForm" class="btn-cancel">Cancel</button>
                         <button type="submit" class="btn-save">Save</button>
@@ -238,6 +252,11 @@
     private int chosenMailTemplate;
     private List<Customer> mailSendingCustomers = new();
     private List<string> sendingEmails = new();
+    bool _readOnly = false;
+    MudExRichTextEdit Editor;
+    private bool _isSending;
+    private string _statusMessage = "";
+
 
 
     protected override async Task OnInitializedAsync()
@@ -317,7 +336,7 @@
     {
         if(mailTemplate != null)
         {
-            await mailTemplateService.AddTemplate(mailTemplate);
+            await mailTemplateService.AddTemplate(newMailTemplate);
             ClearMailForm();
         }
         StateHasChanged();
@@ -359,6 +378,23 @@
             {
                 sendingEmails = await customerService.GetEmailsById(selectedPerson);
             }
+        }
+
+        _isSending = true;
+        _statusMessage = "";
+
+        try
+        {
+            await emailService.SendBulkEmailAsync(sendingEmails, mailTemplate.Subject, mailTemplate.TemplateText);
+            _statusMessage = "Tüm mailler başarıyla gönderildi!";
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = $"Hata oluştu: {ex.Message}";
+        }
+        finally
+        {
+            _isSending = false;
         }
 
     }

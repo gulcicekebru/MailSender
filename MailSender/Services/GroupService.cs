@@ -37,6 +37,14 @@ namespace MailSender.Services
             }
         }
 
+        public async Task<int> GetGroupCount()
+        {
+            using (var _context = _contextFactory.CreateDbContext())
+            {
+                return await (_context.Groups.CountAsync());
+            }
+        }
+
         //public async Task<Group> GetGroupsByIdAsync(int groupId)
         //{
         //    using (var _context = _contextFactory.CreateDbContext())

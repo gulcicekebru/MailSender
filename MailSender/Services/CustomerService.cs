@@ -13,7 +13,13 @@ namespace MailSender.Services
         {
             _contextFactory = contextFactory;
         }
+        private readonly PaginationService _paginationService;
 
+        public CustomerService(IDbContextFactory<AppDbContext> contextFactory, PaginationService paginationService)
+        {
+            _contextFactory = contextFactory;
+            _paginationService = paginationService;
+        }
 
         public async Task AddCustomer(Customer customer)
         {
@@ -110,8 +116,46 @@ namespace MailSender.Services
                 return emails;
             }
         }
+        
+         public async Task<Customer> GetCustomerById(int id)
+        {
+            using (var _context = _contextFactory.CreateDbContext())
+            {
+                var customer =  _context.Customers.Where(x => x.CustomerId == id).FirstOrDefault();
+                return customer;
+            }
+        }
 
+        public async Task<int> GetCustomerCount()
+        {
+            using (var _context = _contextFactory.CreateDbContext())
+            {
+                return await _context.Customers.CountAsync();
 
+            }
+        }
+        public async Task DeleteCustomer(int id)
+        {
+            using (var _context = _contextFactory.CreateDbContext())
+            {
+                var customer = _context.Customers.FirstOrDefault(x => x.CustomerId == id);
+
+                if (customer != null)
+                {
+                    _context.Customers.Remove(customer);
+                }
+                await _context.SaveChangesAsync();
+
+            }
+        }
+        public async Task<int> GetEmailCount()
+        {
+            using (var _context = _contextFactory.CreateDbContext())
+            {
+                return await _context.Customers.CountAsync();
+
+            }
+        }
 
         public async Task<List<CustomerGroup>> GetEnrollmentsAsync()
         {
@@ -133,5 +177,46 @@ namespace MailSender.Services
 
             }
         }
+
+        public async Task<PaginatedResult<Customer>> FilteringProcesses(string searchText, string filterOption, string passedStatus, int pageNumber, int pageSize)
+        {
+            using (var _context = _contextFactory.CreateDbContext())
+            {
+                var tempList = _context.Customers.AsQueryable();
+
+                if (!string.IsNullOrWhiteSpace(searchText))
+                {
+                    tempList = tempList.Where(x => x.CustomerName.Contains(searchText) || x.Email.Contains(searchText));
+                }
+                if (!string.IsNullOrWhiteSpace(filterOption))
+                {
+
+                    switch (filterOption)
+                    {
+                        case "Name0":
+                            tempList = tempList.OrderBy(x => x.CustomerName);
+                            break;
+                        case "Name1":
+                            tempList = tempList.OrderByDescending(x => x.CustomerName);
+                            break;
+                        case "Email0":
+                            tempList = tempList.OrderBy(x => x.Email);
+                            break;
+                        case "Email1":
+                            tempList = tempList.OrderByDescending(x => x.Email);
+                            break;
+                       
+                    }
+
+                }
+
+                return await _paginationService.CalculatePagination(tempList, pageNumber, pageSize);
+
+            }
+        }
+
+
+
+
     }
 }

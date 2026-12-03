@@ -1,80 +1,255 @@
 ﻿@using MailSender.Services
 @using MailSender.Model
 @using MudBlazor
+
+
 @inject MailSender.Services.CustomerService customerService
 @inject MailSender.Services.GroupService groupService
 @inject MailSender.Services.MailTemplateService mailTemplateService
+@inject MailSender.Services.PaginationService paginationService
+
 @page "/customer"
 @rendermode InteractiveServer
 
-<h3>Add Customers</h3>
-<EditForm class="edit-from-add" Model="@customer" Context="myFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => AddCustomer())" FormName="CustomerAddingForm">
-    <DataAnnotationsValidator />
-    <div class="form-group">
-
-        <label for="name" class="form-label">Name</label>
-        <InputText id="name" @bind-Value="@customer.CustomerName" class="form-control" @bind:event="oninput" placeholder="Enter customer name" />
+<MudPopoverProvider />
+<div class="main-div">
+    <div class="header-div">
+        <div class="header-icon">
+            <i class="bi bi-database" style="color:purple"></i>
+        </div>
+        <div class="header-texts">
+            <h3 style="font-weight:bold;">Data Management</h3>
+            <label>Manage customers, groups and group memberships for your mailings.</label>
+        </div>
     </div>
-    <div class="form-group">
-        <label for="lastName" class="form-label">Email</label>
-        <InputText id="lastName" @bind-Value="@customer.Email" class="form-control" @bind:event="oninput" placeholder="Enter customer email" />
+    <div class="container mt-5">
+        <div class="row g-3">
+            <div class="col-md-4" style="flex:1; margin-right:40px;">
+                <IconCard Title="Total Customers"
+                          Value=@customerCount
+                          IconClass="bi bi-people-fill" />
+            </div>
+
+            <div class="col-md-5" style="flex:1">
+                <IconCard Title="Total Groups"
+                          Value="@groupCount"
+                          IconClass="bi bi-graph-up-arrow" />
+            </div>
+            <div class="col-md-6" style="flex:1; margin-left:40px;">
+                <IconCard Title="Email Count"
+                          Value="@emailCount"
+                          IconClass="bi bi-envelope" />
+            </div>
+        </div>
     </div>
-    <button type="submit" class="btn-add">Add Customer</button>
-    <button type="button" @onclick="ClearForm" class="btn-clear">Clear</button>
 
-
-</EditForm>
-<br />
-<h3>Add Group</h3>
-<EditForm class="edit-from-add" Model="@group" Context="myFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => AddGroup())" FormName="GroupAddingForm">
-    <DataAnnotationsValidator />
-
-
-    <div class="form-group">
-
-        <label for="groupname" class="form-label">Name</label>
-        <InputText id="groupname" @bind-Value="@group.GroupName" class="form-control" @bind:event="oninput" placeholder="Enter group name" />
+    <div>
+        <div class="select-div">
+            <button type="button"
+                    class="btn @(selectedTable == "Customers" ? "btn-send-with-customers-selected" : "btn-send-person")"
+                    @onclick='() => SelectType("Customers")' ;>
+                <i class="bi bi-person" style="color:purple"></i>
+                Customers
+            </button>
+            <button type="button"
+                    class="btn @(selectedTable == "Groups" ? "btn-send-group-selected" : "btn-send-person")"
+                    @onclick='() => SelectType("Groups")'>
+                <i class="bi bi-database" style="color:purple"></i>
+                Groups
+            </button>
+            <button type="button"
+                    class="btn @(selectedTable == "GroupMembership" ? "btn-send-membership-selected" : "btn-send-person")"
+                    @onclick='() => SelectType("GroupMembership")'>
+                <i class="bi bi-people-fill" style="color:purple"></i>
+                GroupMemberShip
+            </button>
+        </div>
     </div>
-    <button type="submit" class="btn-add">Add Group</button>
-    <button type="button" @onclick="ClearForm" class="btn-clear">Clear</button>
 
-
-</EditForm>
-<br />
-<div >
-    <h3>Add Customer To Group</h3>
-<div class="modal-column">
-    <label class="text-label">Customer</label>
-    <InputSelect class="select-form" @bind-Value="addedCustomer">
-        <option value="0">Select Customer</option>
-        @foreach (var customer in customerList)
+    <div class="content-div">
+        @if(selectedTable == "Customers")
         {
-            <option value="@customer.CustomerId">@customer.CustomerName</option>
-        }
-    </InputSelect>
+            <div class="customer-adding-form">
+                <h3 style="font-weight:bold">Add Customers</h3>
+                <EditForm class="edit-from-add" Model="@customer" Context="myFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => AddCustomer())" FormName="CustomerAddingForm">
+                    <DataAnnotationsValidator />
+                    <div class="form-group">
 
-@*                                  <MudSelect T="int" Label=" " ToStringFunc="@customerService.GetCustomerNames"  MultiSelection="true" @bind-SelectedValues="@selectedCustomers">
-            @foreach (var customer in customerList)
-                                    {
-                                        <MudSelectItem T="int" Value="@customer.CustomerId">@customer.CustomerName</MudSelectItem>
-                                    }
-                                </MudSelect> *@
-</div>
-<div class="modal-column">
-    <label class="text-label">Select Course</label>
-    <InputSelect class="select-form" @bind-Value="addedGroup">
-        <option value="0">Select Group</option>
-        @foreach (var group in groupList)
+                        <label for="name" class="form-label">Name</label>
+                        <InputText id="name" @bind-Value="@customer.CustomerName" class="form-control" @bind:event="oninput" placeholder="Enter customer name" />
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName" class="form-label">Email</label>
+                        <InputText id="lastName" @bind-Value="@customer.Email" class="form-control" @bind:event="oninput" placeholder="Enter customer email" />
+                    </div>
+                    <div class="buttons-div">
+                        <button type="submit" class="btn-add">Add Customer</button>
+                        <button type="button" @onclick="ClearForm" class="btn-clear">Clear</button>
+                    </div>
+                </EditForm>
+            </div>
+            <div class="customer-table">
+                <div class="table-header">
+                    <h4 style="font-weight:bold">
+                        <i class="bi bi-database" style="color:purple"></i>
+                        Customer List</h4>                   
+                </div>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            @foreach (var header in CustomerHeaderList)
+                            {
+                                <th>
+                                    @header.HeaderName
+                                    <button id="@header.UniqueName" type="button" class="durum-butonu" data-durum="@header.ButtonBehavior"
+                                            @onclick='async () => { chosenOption = $"{header.HeaderName}{header.ButtonBehavior}"; await RefreshStudentsFilter(header.UniqueName); }'>
+                                    </button>
+                                </th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        @foreach (var item in customerList)
+                        {
+                            <tr @key="item.CustomerId">
+
+                                <td>@item.CustomerName</td>
+                                <td>@item.Email</td>
+
+                                <td>
+                                    <button class="btn-update" type="button" @onclick="@(() => @EnableEdit(item))">Update</button>
+                                    <button class="btn-delete" type="button" @onclick="@(() => DeleteRecord(item.CustomerId))">Delete</button>
+                                </td>
+
+                                <td>
+                                </td>
+                            </tr>
+                        }
+
+
+                        
+                    </tbody>
+
+                </table>
+                @if(paginatedResult != null)
+                {
+                <Pagination CurrentPage="@paginatedResult.CurrentPage" TotalPage="@paginatedResult.TotalPages" OnPageToShow="@GoWantedPage">
+                </Pagination>
+                    
+                }
+
+            </div>
+        }
+        else if (selectedTable == "Groups")
         {
-            <option value="@group.GroupId">@group.GroupName</option>
+            <div class="group-adding-form">
+                <h3>Add Group</h3>
+                <EditForm class="edit-from-add" Model="@group" Context="myFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => AddGroup())" FormName="GroupAddingForm">
+                    <DataAnnotationsValidator />
+
+
+                    <div class="form-group">
+
+                        <label for="groupname" class="form-label">Name</label>
+                        <InputText id="groupname" @bind-Value="@group.GroupName" class="form-control" @bind:event="oninput" placeholder="Enter group name" />
+                    </div>
+                    <button type="submit" class="btn-add">Add Group</button>
+                    <button type="button" @onclick="ClearForm" class="btn-clear">Clear</button>
+
+
+                </EditForm>
+            </div>
+            <div class="group-table">
+
+            </div>
+            
         }
-    </InputSelect>
-    
-    <button class="btn-add" type="button" @onclick="@(() => EnrollCustomer(addedCustomer, addedGroup))">+ Add</button>
-</div>
+        else if (selectedTable == "GroupMembership")
+        {           
+            <div class="membership-adding-form">
+                <h3>Add Customer To Group</h3>
+                <div class="modal-column">
+                    <div>
+                        <MudSelect T="int" Label="Select Customers" ToStringFunc="@GetCustomerName" MultiSelection="true" @bind-SelectedValues="@selectedCustomers">
+                            @foreach (var customer in customerList)
+                            {
+                                <MudSelectItem T="int" Value="@customer.CustomerId">@customer.CustomerName</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </div>
+
+                    <div class="receivers-div">
+                        <div class="receivers-header">
+                            <h6 class="header-selected-receivers">Selected Receivers</h6>
+                            <button type="button" @onclick="RemoveAllCustomers" class="btn-delete-all">Delete All</button>
+                        </div>
+                        <div class="selected-customers">
+                            @foreach (var customer in customerList.Where(x => selectedCustomers.Contains(x.CustomerId)))
+                            {
+                                <div class="customer-chip">
+
+                                    <i class="bi bi-check-square-fill"></i>
+
+                                    <span>
+                                        @customer.CustomerName
+                                    </span>
+
+                                    <button type="button"
+                                            class="remove-customer"
+                                            @onclick="() => RemoveCustomer(customer)">
+                                        <i class="bi bi-x"></i>
+                                    </button>
+
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-column">
+                    <label class="text-label">Select Group</label>
+                    <InputSelect class="select-form" @bind-Value="addedGroup">
+                        <option value="0">Select Group</option>
+                        @foreach (var group in groupList)
+                        {
+                            <option value="@group.GroupId">@group.GroupName</option>
+                        }
+                    </InputSelect>
+
+                    <button class="btn-add" type="button" @onclick="@(() => EnrollCustomer(addedCustomer, addedGroup))">+ Add</button>
+                </div>
+            </div>
+            <div class="membership-table">
+
+            </div>
+            
+        }
+    </div>
+
+    <br />
+
+    <br />
+    <div>
+
+    </div>
+
+
+
 </div>
 
 
+@if (isErrorModalOpen)
+{
+    <MyErrorModal @bind-isVisible="isErrorModalOpen" Title="Error List" OnConfirm="@(() => CloseErrorModal())">
+        <ul>
+            @foreach (var error in errorList)
+            {
+                <li class="error-text">@error</li>
+            }
+        </ul>
+
+    </MyErrorModal>
+}
 
 
 
@@ -90,21 +265,69 @@
     bool isErrorModalOpen = false;
     private List<CustomerGroup> customerAndGroupList = new();
     private IReadOnlyCollection<int> selectedCustomers = new HashSet<int>();
+    private int groupCount;
+    private int customerCount;
+    private int emailCount;
+    private string selectedTable = "Customers";
+    private List<TableHeaders> CustomerHeaderList = new();
+    private List<TableHeaders> GroupHeaderList = new();
+    private List<TableHeaders> MemberShipHeaderList = new();
+    private List<string> customerHeaderNames = new List<string> { "Name", "Email" };
+    private List<string> groupHeaderNames = new List<string> { "Group Name"};
+    private List<string> membershipHeaderNames = new List<string> { "Group Name", "Members" };
+    private List<TableHeaders> headerList = new();
+    private int buttonBehavior;
+    private int currentPage = 1;
+    private string searchingText = string.Empty;
+    private string chosenOption = string.Empty;
+    private int pageSize = 5;
+    private string chosenState = string.Empty;
+    private int editingId;
+    private Customer customerUpdate { get; set; } = new();
+    private PaginatedResult<Customer>? paginatedResult;
+
+
+
 
 
     protected override async Task OnInitializedAsync()
     {
-        // await GetUpdatedList();
+        await GetUpdatedList();
+        buttonBehavior = 0;
 
-        customerList = await customerService.GetCustomersAsync();
-        groupList = await groupService.GetGroupsAsync();
+        foreach (var headerName in customerHeaderNames)
+        {
+            CustomerHeaderList.Add(new TableHeaders
+            {
+                HeaderName = headerName,
+                ButtonBehavior = buttonBehavior,
+                UniqueName = "btn-" + headerName
+            });
+        }
+
+    }
+
+    private void SelectType(string type)
+    {
+        selectedTable = type;
 
     }
 
     private async Task AddCustomer()
     {
-        await customerService.AddCustomer(customer);
-        ClearForm();
+        try
+        {
+            await customerService.AddCustomer(customer);
+            errorList.Clear();
+            ClearForm();
+            await GetUpdatedList();
+        }
+        catch(Exception ex)
+        {
+            errorList.Add(ex.Message);
+            isErrorModalOpen = true;
+        }
+
     }
     private void AddErrorMessagetoList(EditContext context)
     {
@@ -116,8 +339,19 @@
 
     private async Task AddGroup()
     {
-        await groupService.AddGroup(group);
-        ClearGroupForm();
+        try
+        {
+            await groupService.AddGroup(group);
+            errorList.Clear();
+            ClearGroupForm();
+            await GetUpdatedList();
+        }
+        catch (Exception ex)
+        {
+            errorList.Add(ex.Message);
+            isErrorModalOpen = true;
+        }
+
 
     }    
 
@@ -150,19 +384,134 @@
         try
         {
             await customerService.EnrollCustomerAsync(customerId, groupId);
-            customerAndGroupList = await customerService.GetEnrollmentsAsync();
-            // errorMessage = "";
-            // isErrorModalOpen = false;
+            customerAndGroupList = await customerService.GetEnrollmentsAsync();           
+            isErrorModalOpen = false;
+            errorList.Clear();            
         }
         catch (Exception ex)
         {
-            // errorMessage = ex.Message;
-            // errorList.Add(errorMessage);
-            // isErrorModalOpen = true;
+            errorList.Add(ex.Message);
+            isErrorModalOpen = true;
         }
 
         // await RefreshStatistics();
         // await GetUpdatedList();
+
+    }
+
+    private string GetCustomerName(int customerId)
+    {
+        return customerList
+        .FirstOrDefault(x => x.CustomerId == customerId)
+        ?.CustomerName ?? "";
+    }
+
+    private void RemoveCustomer(Customer customer)
+    {
+        selectedCustomers = selectedCustomers
+    .Where(x => x != customer.CustomerId)
+    .ToHashSet();
+    }
+
+
+    private void RemoveAllCustomers()
+    {
+        selectedCustomers = new HashSet<int>();
+    }
+
+    private async Task CloseErrorModal()
+    {
+        errorList.Clear();
+        isErrorModalOpen = false;
+    }
+
+
+    private async Task GetUpdatedList()
+    {
+
+
+        paginatedResult = await customerService.FilteringProcesses(searchingText, chosenOption, chosenState, currentPage, pageSize);
+        customerList = paginatedResult.Items;
+        groupList = await groupService.GetGroupsAsync();
+        groupCount = await groupService.GetGroupCount();
+        customerCount = await customerService.GetCustomerCount();
+        emailCount = await customerService.GetEmailCount();
+
+    }
+    private async Task RefreshStudentsFilter(string uniqueName)
+    {
+        try
+        {
+            currentPage = 1;
+            await GetUpdatedList();
+
+            var tempPaginated = await customerService.FilteringProcesses(searchingText, chosenOption, chosenState, currentPage, pageSize);
+            var results = tempPaginated.Items;
+
+            foreach (var eleman in headerList)
+            {
+                if (eleman.UniqueName == uniqueName)
+                {
+                    int buttonBehavior = eleman.ButtonBehavior;
+                    if (buttonBehavior == 0)
+                    {
+                        eleman.ButtonBehavior = 1;
+                    }
+                    else
+                    {
+                        eleman.ButtonBehavior = 0;
+                    }
+                }
+            }
+            errorList.Clear();
+
+            //isLoading = false;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            errorList.Add(ex.Message);
+        }
+
+    }
+
+    private async Task EnableEdit(Customer customerEdit)
+    {
+        editingId = customerEdit.CustomerId;
+        var customerToEdit = await customerService.GetCustomerById(editingId);
+        customerUpdate = new Customer
+        {
+            CustomerId = customerEdit.CustomerId,
+            CustomerName = customerEdit.CustomerName,
+            Email = customerEdit.Email,
+        };
+        //isModalOpen = true;
+        //StateHasChanged();
+
+    }
+
+    private async Task DeleteRecord(int customerId)
+    {
+        await customerService.DeleteCustomer(customerId);
+        await GetUpdatedList();
+
+        //StateHasChanged();
+    }
+
+    private async Task GoWantedPage(int wantedPageNum)
+    {
+        try
+        {
+
+            paginatedResult = await customerService.FilteringProcesses(searchingText, chosenOption, chosenState, wantedPageNum, pageSize);
+            customerList = paginatedResult.Items;
+
+        }
+        catch (Exception ex)
+        {
+            errorList.Add(ex.Message);
+            isErrorModalOpen = true;
+        }
 
     }
 

@@ -17,6 +17,9 @@ builder.Services.AddRazorComponents()
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<GroupService>();
 builder.Services.AddScoped<MailTemplateService>();
+builder.Services.AddScoped<PaginationService>();
+builder.Services.AddScoped<EmailService>();
+
 
 var app = builder.Build();
 
