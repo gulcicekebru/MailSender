@@ -4,6 +4,7 @@ using MailKit.Security;
 using MimeKit;
 using System.Text.RegularExpressions;
 
+
 namespace MailSender.Services
 {
     public class EmailService
@@ -15,15 +16,16 @@ namespace MailSender.Services
         private readonly string _senderName = "Sistem Bildirimi";
         private readonly string _appPassword = "tfgxjlzzjypcpkvw"; // Normal şifre değil, Uygulama Şifresi
 
-        public async Task SendBulkEmailAsync(List<string> recipientEmails, string subject, string htmlBody)
+        public async Task SendBulkEmailAsync(List<string> recipientEmails, string subject, string htmlBody, List<(string FileName, byte[] Content, string ContentType)>? attachments =null)
         {
             using var client = new SmtpClient();
 
-            // SMTP sunucusuna bir kez bağlanıyoruz (Performans için önemli)
-            await client.ConnectAsync(_smtpServer, _smtpPort, SecureSocketOptions.StartTls);
-            await client.AuthenticateAsync(_senderEmail, _appPassword);
-            string pattern = @"<img[^>]+src=""data:image/(?<type>[^;]+);base64,(?<data>[^""]+)""[^>]*>";
-            var builder = new BodyBuilder();
+        // SMTP sunucusuna bir kez bağlanıyoruz (Performans için önemli)
+        await client.ConnectAsync(_smtpServer, _smtpPort, SecureSocketOptions.StartTls);
+        await client.AuthenticateAsync(_senderEmail, _appPassword);
+        string pattern = @"<img[^>]+src=""data:image/(?<type>[^;]+);base64,(?<data>[^""]+)""[^>]*>";
+        string tablePattern = @"<table\b[^>]*>(?<tableContent>.*?)</table>";
+        var builder = new BodyBuilder();
 
             string processedHtml = Regex.Replace(htmlBody, pattern, match =>
             {
@@ -44,23 +46,59 @@ namespace MailSender.Services
                 // HTML'deki src kısmını cid: referansı ile değiştir
                 return match.Value.Replace($"data:image/{imageType};base64,{base64Data}", $"cid:{contentId}");
             });
-            builder.HtmlBody = processedHtml;
-            foreach (var email in recipientEmails)
-            {
-                if (string.IsNullOrWhiteSpace(email)) continue;
+                processedHtml = Regex.Replace(
+                                processedHtml,
+                                tablePattern,
+                                match =>
+                                {
+                                string tableContent = match.Groups["tableContent"].Value;
 
-                var message = new MimeMessage();
-                message.From.Add(new MailboxAddress(_senderName, _senderEmail));
-                message.To.Add(MailboxAddress.Parse(email.Trim()));
-                message.Subject = subject;
+                                tableContent = Regex.Replace(
+                                tableContent,
+                                @"<temporary\b[^>]*>.*?</temporary>",
+                                "",
+                                RegexOptions.Singleline
+                                );
 
-                message.Body = builder.ToMessageBody();
+                        tableContent = Regex.Replace(
+                            tableContent,
+                            @"<td\b[^>]*>",
+                            @"<td style=""border: 1px solid #ccc; padding: 8px;"">"
+                        );
 
-                await client.SendAsync(message);
-            }
+                        return @"<table style=""width: 100%; border-collapse: collapse;"">"
+                            + tableContent
+                            + "</table>";
+                    },
+                    RegexOptions.Singleline
+                    );
 
-            await client.DisconnectAsync(true);
+                    builder.HtmlBody = processedHtml;
+
+                    if(attachments != null && attachments.Any())
+                    {
+                        foreach(var attachment in attachments)
+                        {
+                            builder.Attachments.Add(attachment.FileName, attachment.Content, MimeKit.ContentType.Parse(attachment.ContentType));
+                        }
+                    }
+
+            
+                    foreach (var email in recipientEmails)
+                    {
+                        if (string.IsNullOrWhiteSpace(email)) continue;
+
+                        var message = new MimeMessage();
+                        message.From.Add(new MailboxAddress(_senderName, _senderEmail));
+                        message.To.Add(MailboxAddress.Parse(email.Trim()));
+                        message.Subject = subject;
+
+                        message.Body = builder.ToMessageBody();
+
+                        await client.SendAsync(message);
+                    }
+
+                    await client.DisconnectAsync(true);
         }
     }
-
 }

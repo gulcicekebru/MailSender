@@ -11,6 +11,7 @@
 @inject MailSender.Services.GroupService groupService
 @inject MailSender.Services.MailTemplateService mailTemplateService
 @inject MailSender.Services.EmailService emailService
+@inject IJSRuntime JS
 
 
 <MudPopoverProvider />
@@ -154,15 +155,31 @@
                                 <InputText id="subject" @bind-Value="@mailTemplate.Subject" class="form-control" placeholder="Enter mail subject" />
                                 
                             </div>
-                            <div class="form-mud">
+                            <div id="mail-editor-container" class="form-mud">
                                 <label for="content" class="form-label">Mail Content</label>
-                                <MudExRichTextEdit @bind-Value="@mailTemplate.TemplateText"
-                                                   style="max-width: 100%"
+                                <MudExRichTextEdit @ref="mailEditor"
+                                                   @bind-Value="mailTemplate.TemplateText"
                                                    Height="800"
                                                    Immediate="true"
-                                                   Placeholder="Enter mail content..."
-                                                   Tools="@QuillPresets.Standard.Tools"
-                                                   Modules="@QuillPresets.Standard.Modules" />
+                                                   Tools="@QuillPresets.Full.Tools"
+                                                   Modules="@QuillPresets.Full.Modules" />
+
+                                                   <div class="mb-3">
+                                                       <label class="form-label">
+                                                           <i class="bi bi-paperclip" style="color:purple"></i>
+                                                           Add Attachment</label>
+                                                       <InputFile OnChange="UploadFile" multiple class="form-control"></InputFile>
+                                                   </div>
+                                @if (selectedFiles.Any())
+                                {
+                                    <ul>
+                                        @foreach (var file in selectedFiles)
+                                        {
+                                            <li>@file.Name (@(file.Size / 1024) KB)</li>
+                                        }
+                                    </ul>
+                                }
+                                
                             </div>
                             <div class="buttons-prepare">
                                 <button type="button" class="btn-cancel">Save Draft</button>
@@ -191,9 +208,9 @@
                     <div>
                         @foreach (var mailTemplate in mailTemplateList)
                         {
-                            <MailListComponent MailName="@mailTemplate.TemplateName"></MailListComponent>
+                            <MailListComponent OnDelete="@(() => DeleteMailTemp(mailTemplate.TemplateId))" OnUpdate="@(() => EnableEdit(mailTemplate))" MailName="@mailTemplate.TemplateName"></MailListComponent>
                         }
-
+                        
                     </div>
                 </div>
 
@@ -213,14 +230,18 @@
                         <label for="subject" class="form-label">Subject</label>
                         <InputText id="subject" @bind-Value="@newMailTemplate.Subject" class="form-control" @bind:event="oninput" placeholder="Enter mail subject" />
                     </div>
-                    <label for="subject" class="form-label">Mail Content</label>
-                    <MudExRichTextEdit @bind-Value="newMailTemplate.TemplateText"
-                                       Height="250"
-                                       Immediate="true"
-                                       Placeholder="Enter mail content..."
-                                       Tools="@QuillPresets.Standard.Tools"
-                                       Modules="@QuillPresets.Standard.Modules" />
- 
+                    <div id="template-editor-container" class="form-group">
+                        <label for="subject" class="form-label">Mail Content</label>
+                        <MudExRichTextEdit @ref="templateEditor"
+                                           @bind-Value="newMailTemplate.TemplateDelta"
+                                           ValueHtmlBehavior="GetHtmlBehavior.Content"
+                                           Height="250"
+                                           Immediate="true"
+                                           Tools="@QuillPresets.Full.Tools"
+                                           Modules="@QuillPresets.Full.Modules" />
+
+                        
+                    </div>
                     <div class="buttons-prepare">
                         <button type="button" @onclick="ClearMailForm" class="btn-cancel">Cancel</button>
                         <button type="submit" class="btn-save">Save</button>
@@ -229,8 +250,47 @@
             </div>
         </div>
 
-    </div>
+    </div> 
+@*     @if (isUpdateModalOpen)
+    {
+        <MyModal>
+            <div class="update-mail">                
+                <EditForm class="edit-from-add" Model="@mailToUpdate" Context="myFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => UpdateMailTemp())" FormName="NewMailTemplateAddingForm">
+                    <DataAnnotationsValidator />
+
+                    <div class="form-group">
+
+                        <label for="name" class="form-label">Template Name</label>
+                        <InputText id="name" @bind-Value="@newMailTemplate.TemplateName" class="form-control" @bind:event="oninput" placeholder="Enter template name" />
+                    </div>
+                    <div class="form-group">
+                        <label for="subject" class="form-label">Subject</label>
+                        <InputText id="subject" @bind-Value="@newMailTemplate.Subject" class="form-control" @bind:event="oninput" placeholder="Enter mail subject" />
+                    </div>
+                    <div id="template-editor-container" class="form-group">
+                        <label for="subject" class="form-label">Mail Content</label>
+                        <MudExRichTextEdit @ref="templateEditor"
+                                           @bind-Value="newMailTemplate.TemplateDelta"
+                                           ValueHtmlBehavior="GetHtmlBehavior.Content"
+                                           Height="250"
+                                           Immediate="true"
+                                           Tools="@QuillPresets.Full.Tools"
+                                           Modules="@QuillPresets.Full.Modules" />
+
+                        
+                    </div>
+                    <div class="buttons-prepare">
+                        <button type="button" @onclick="ClearMailForm" class="btn-cancel">Cancel</button>
+                        <button type="submit" class="btn-save">Save</button>
+                    </div>
+                </EditForm>
+            </div>
+
+        </MyModal>
+    } *@
+    
 </div>
+
 
 
 
@@ -256,23 +316,29 @@
     MudExRichTextEdit Editor;
     private bool _isSending;
     private string _statusMessage = "";
+    private MudExRichTextEdit templateEditor;
+    private MudExRichTextEdit mailEditor;
+    private bool isUpdateModalOpen = false;
+    private int editingMailId;
+    private MailTemplate mailUpdate { get; set; } = new();
+    private List<IBrowserFile> selectedFiles = new();
+    private long maxFileSize = 1024 * 1024 * 10;
+
 
 
 
     protected override async Task OnInitializedAsync()
     {
-        // await GetUpdatedList();
-
-        addedCustomers = await customerService.GetCustomersAsync();
-        addedGroups = await groupService.GetGroupsAsync();
-        mailTemplateList = await mailTemplateService.GetTemplates();
+        await GetUpdatedList();
 
         StateHasChanged();
 
     }
-    private async Task AddErrorMessagetoList()
+    private async Task GetUpdatedList()
     {
-
+        addedCustomers = await customerService.GetCustomersAsync();
+        addedGroups = await groupService.GetGroupsAsync();
+        mailTemplateList = await mailTemplateService.GetTemplates();
     }
 
     private async Task SaveGroup(Group newGroup)
@@ -334,18 +400,23 @@
     }
     private async Task AddMailTemplate()
     {
-        if(mailTemplate != null)
+        if (newMailTemplate != null)
         {
+            newMailTemplate.TemplateText =
+                await JS.InvokeAsync<string>("getTemplateHtml");
+
             await mailTemplateService.AddTemplate(newMailTemplate);
+
             ClearMailForm();
+
+            mailTemplateList =
+                await mailTemplateService.GetTemplates();
         }
-        StateHasChanged();
+
     }
     private void ClearMailForm()
     {
-        mailTemplate.TemplateName = "";
-        mailTemplate.Subject = "";
-        mailTemplate.TemplateText = "";
+        newMailTemplate = new MailTemplate();
     }
     private void SearchMailTemplates()
     {
@@ -353,18 +424,47 @@
     }
     private async Task ApplyTemplate()
     {
-        var selectedMailTemplate = await mailTemplateService.GetTemplateById(chosenMailTemplate);
-        if(selectedMailTemplate != null)
+        var selectedMailTemplate =
+            await mailTemplateService.GetTemplateById(chosenMailTemplate);
+
+        if (selectedMailTemplate != null)
         {
-            mailTemplate.TemplateName = selectedMailTemplate.TemplateName;
-            mailTemplate.Subject = selectedMailTemplate.Subject;
-            mailTemplate.TemplateText = selectedMailTemplate.TemplateText;
-            StateHasChanged();
+            mailTemplate.TemplateName =
+                selectedMailTemplate.TemplateName;
+
+            mailTemplate.Subject =
+                selectedMailTemplate.Subject;
+
+            if (!string.IsNullOrWhiteSpace(selectedMailTemplate.TemplateDelta))
+            {
+                await JS.InvokeVoidAsync(
+                    "loadMailTemplate",
+                    selectedMailTemplate.TemplateDelta
+                );
+            }
+            else
+            {
+                mailTemplate.TemplateText =
+                    selectedMailTemplate.TemplateText;
+            }
         }
     }
 
     private async Task SendMail()
     {
+        var attachments = new List<(string FileName, byte[] Content, string ContentType)>();
+
+        foreach(var file in selectedFiles)
+        {
+            using var stream = file.OpenReadStream(maxFileSize);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+
+            attachments.Add((file.Name, ms.ToArray(), file.ContentType));
+        
+        }
+
+        
         if (selectedGroups != null && selectedReceiver ==" Group")
         {
             foreach(var selectedGroup in selectedGroups)
@@ -385,7 +485,7 @@
 
         try
         {
-            await emailService.SendBulkEmailAsync(sendingEmails, mailTemplate.Subject, mailTemplate.TemplateText);
+            await emailService.SendBulkEmailAsync(sendingEmails, mailTemplate.Subject, mailTemplate.TemplateText, attachments);
             _statusMessage = "Tüm mailler başarıyla gönderildi!";
         }
         catch (Exception ex)
@@ -398,4 +498,40 @@
         }
 
     }
+    private async Task DeleteMailTemp(int id)
+    {
+        await mailTemplateService.DeleteTemplate(id);
+        await GetUpdatedList();
+    }
+    private async Task UpdateMailTemp(MailTemplate mailTemp)
+    {
+        // try
+        // {
+        //     await mailTemplateService.
+        // }
+
+    }
+
+    private async Task EnableEdit(MailTemplate mailEdit)
+    {
+        editingMailId = mailEdit.TemplateId;
+        mailEdit = await mailTemplateService.GetTemplateById(editingMailId);
+        mailUpdate = new MailTemplate
+        {
+            TemplateId=mailEdit.TemplateId,
+            TemplateName=mailEdit.TemplateName,
+            TemplateText=mailEdit.TemplateText,
+            Subject=mailEdit.Subject,
+            TemplateDelta=mailEdit.TemplateDelta
+        };
+        isUpdateModalOpen = true;        
+    }
+
+    private void UploadFile(InputFileChangeEventArgs e)
+    {
+        //Secilen dosyaları iceriye al
+        selectedFiles = e.GetMultipleFiles(maximumFileCount: 5).ToList();
+    }
+
+    
 }

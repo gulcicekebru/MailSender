@@ -12,6 +12,8 @@ namespace MailSender.Model
         public string Subject { get; set; } = string.Empty;
         public string TemplateText {  get; set; } = string.Empty;
 
+        public string? TemplateDelta { get; set; }
+
         public MailTemplate(string templateName, string subject, string templateText)
         {
             this.TemplateName= templateName;

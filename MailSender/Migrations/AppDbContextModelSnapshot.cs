@@ -86,6 +86,9 @@ namespace MailSender.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("TemplateDelta")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("TemplateName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

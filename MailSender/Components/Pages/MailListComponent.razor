@@ -14,7 +14,7 @@
             </button>
         </div>
         <div style="flex:1;">
-            <button type="button">
+            <button type="button" @onclick="DeleteButtonClicked">
                 <i class="@IconClassDelete" style="color:rebeccapurple"></i>
             </button>
         </div>
@@ -26,5 +26,27 @@
     [Parameter] public string IconClass { get; set; } = "bi bi-envelope";
     [Parameter] public string IconClassEdit { get; set; } = "bi bi-pencil";
     [Parameter] public string IconClassDelete { get; set; } = "bi bi-trash";
+    [Parameter]
+    public EventCallback OnDelete { get; set; }
+    [Parameter]
+    public EventCallback OnUpdate { get; set; }
 
+
+    private async Task DeleteButtonClicked()
+    {
+        // Dışarıdan bir fonksiyon gönderildiyse onu çalıştır
+        if (OnDelete.HasDelegate)
+        {
+            await OnDelete.InvokeAsync();
+        }
+    }
+
+    private async Task UpdateButtonClicked()
+    {
+        // Dışarıdan bir fonksiyon gönderildiyse onu çalıştır
+        if (OnUpdate.HasDelegate)
+        {
+            await OnUpdate.InvokeAsync();
+        }
+    }
 }
