@@ -27,6 +27,57 @@ namespace MailSender.Services
             }
         }
 
+
+        public async Task UpdateTemplate(MailTemplate mailTemplate)
+        {
+            using (var _context = _contextFactory.CreateDbContext())
+            {
+                if (mailTemplate == null)
+                {
+                    throw new Exception("Template cannot be empty.");
+                }
+
+                var selectedMailTemp = _context.MailTemplates.Include(x => x.MailAttachments).FirstOrDefault(x => x.TemplateId == mailTemplate.TemplateId);
+
+                if(string.IsNullOrEmpty(mailTemplate.TemplateName) || string.IsNullOrEmpty(mailTemplate.TemplateText))
+                {
+                    throw new Exception("Template Name or Template text cannot be empty.");
+                }
+
+                if (selectedMailTemp != null)
+                {
+                    selectedMailTemp.TemplateName = mailTemplate.TemplateName;
+                    selectedMailTemp.TemplateText = mailTemplate.TemplateText;
+                    selectedMailTemp.Subject = mailTemplate.Subject;
+                    // Kullanıcının çıkardığı dosyaları bul
+                    var removedAttachments = selectedMailTemp.MailAttachments
+                        .Where(x => !mailTemplate.MailAttachments
+                            .Any(y => y.MailAttachmentId == x.MailAttachmentId))
+                        .ToList();
+
+                    // Çıkarılan dosyaları sil
+                    foreach (var attachment in removedAttachments)
+                    {
+                        selectedMailTemp.MailAttachments.Remove(attachment);
+                        _context.Remove(attachment);
+                    }
+
+                    // Yeni eklenen dosyaları bul
+                    var newAttachments = mailTemplate.MailAttachments
+                        .Where(x => x.MailAttachmentId == 0)
+                        .ToList();
+
+                    // Yeni dosyaları ekle
+                    foreach (var attachment in newAttachments)
+                    {
+                        selectedMailTemp.MailAttachments.Add(attachment);
+                    }
+                    selectedMailTemp.TemplateDelta = mailTemplate.TemplateDelta;
+                }
+                await _context.SaveChangesAsync();
+            }
+        }
+
         public async Task<List<MailTemplate>> GetTemplates()
         {
             using (var _context = _contextFactory.CreateDbContext())
@@ -46,7 +97,7 @@ namespace MailSender.Services
         {
             using (var _context = _contextFactory.CreateDbContext())
             {
-                var mailTemplate = _context.MailTemplates.FirstOrDefault(x => x.TemplateId == templateId);
+                var mailTemplate = _context.MailTemplates.Include(x => x.MailAttachments).FirstOrDefault(x => x.TemplateId == templateId);
                 if(mailTemplate == null)
                 {
                     throw new Exception("Mail template not found.");

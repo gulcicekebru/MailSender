@@ -13,6 +13,7 @@ namespace MailSender.Model
 
         public ICollection<CustomerGroup> CustomerGroups { get; set; } = new List<CustomerGroup>();
 
+
         public Customer()
         {
                 

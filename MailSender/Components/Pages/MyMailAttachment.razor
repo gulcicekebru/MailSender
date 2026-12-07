@@ -1,0 +1,77 @@
+﻿@using MailSender.Model
+<div class="mb-3">
+    <label class="form-label">
+        <i class="bi bi-paperclip" style="color:purple"></i>
+        Add Attachment
+    </label>
+    <InputFile OnChange="UploadFile" multiple class="form-control"></InputFile>
+
+    @if (selectedFiles.Any())
+    {
+        <ul>
+            @foreach (var file in selectedFiles)
+            {
+                <div class="customer-chip">
+                    <i class="bi bi-check-square-fill"></i>
+                    
+                    <span>
+                        @file.FileName (@((file.Content.Length / 1024.0).ToString("F2")) KB)
+                    </span>
+
+                    <button type="button"
+                            class="remove-customer"
+                            @onclick="() => RemoveFile(file)">
+                        <i class="bi bi-x"></i>
+                    </button>
+                </div>
+            }
+        </ul>
+    }
+
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback<ICollection<MailAttachment>> selectedFilesChanged { get; set; }
+    [Parameter]
+    public ICollection<MailAttachment> selectedFiles { get; set; } = new List<MailAttachment>();
+
+    public async Task RemoveFile(MailAttachment removedFile)
+    {
+        selectedFiles.Remove(removedFile);
+
+        await selectedFilesChanged.InvokeAsync(selectedFiles);
+    }
+
+    public async Task UploadFile(InputFileChangeEventArgs e)
+    {
+        var selectedIBrowseFiles = e.GetMultipleFiles(maximumFileCount: 5).ToList();
+        foreach (var file in selectedIBrowseFiles)
+        {
+            try
+            {
+                using var stream = file.OpenReadStream(
+                    maxAllowedSize: 10 * 1024 * 1024);
+
+                using var memoryStream = new MemoryStream();
+
+                await stream.CopyToAsync(memoryStream);
+
+                selectedFiles.Add(
+                    new MailAttachment(
+                        file.Name,
+                        memoryStream.ToArray(),
+                        file.ContentType
+                    )
+                );
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+                throw;
+            }
+        }
+
+        await selectedFilesChanged.InvokeAsync(selectedFiles);
+    }
+}

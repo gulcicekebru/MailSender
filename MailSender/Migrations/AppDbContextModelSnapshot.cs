@@ -74,6 +74,36 @@ namespace MailSender.Migrations
                     b.ToTable("Groups");
                 });
 
+            modelBuilder.Entity("MailSender.Model.MailAttachment", b =>
+                {
+                    b.Property<int>("MailAttachmentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MailAttachmentId"));
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("MailTemplateTemplateId")
+                        .HasColumnType("int");
+
+                    b.HasKey("MailAttachmentId");
+
+                    b.HasIndex("MailTemplateTemplateId");
+
+                    b.ToTable("MailAttachments");
+                });
+
             modelBuilder.Entity("MailSender.Model.MailTemplate", b =>
                 {
                     b.Property<int>("TemplateId")
@@ -121,6 +151,14 @@ namespace MailSender.Migrations
                     b.Navigation("Group");
                 });
 
+            modelBuilder.Entity("MailSender.Model.MailAttachment", b =>
+                {
+                    b.HasOne("MailSender.Model.MailTemplate", null)
+                        .WithMany("MailAttachments")
+                        .HasForeignKey("MailTemplateTemplateId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
             modelBuilder.Entity("MailSender.Model.Customer", b =>
                 {
                     b.Navigation("CustomerGroups");
@@ -129,6 +167,11 @@ namespace MailSender.Migrations
             modelBuilder.Entity("MailSender.Model.Group", b =>
                 {
                     b.Navigation("CustomerGroups");
+                });
+
+            modelBuilder.Entity("MailSender.Model.MailTemplate", b =>
+                {
+                    b.Navigation("MailAttachments");
                 });
 #pragma warning restore 612, 618
         }

@@ -14,6 +14,8 @@ namespace MailSender.Model
 
         public string? TemplateDelta { get; set; }
 
+        public ICollection<MailAttachment> MailAttachments { get; set; } = new List<MailAttachment>();
+
         public MailTemplate(string templateName, string subject, string templateText)
         {
             this.TemplateName= templateName;

@@ -1,6 +1,7 @@
 ﻿using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
+using MailSender.Model;
 using MimeKit;
 using System.Text.RegularExpressions;
 
@@ -16,7 +17,7 @@ namespace MailSender.Services
         private readonly string _senderName = "Sistem Bildirimi";
         private readonly string _appPassword = "tfgxjlzzjypcpkvw"; // Normal şifre değil, Uygulama Şifresi
 
-        public async Task SendBulkEmailAsync(List<string> recipientEmails, string subject, string htmlBody, List<(string FileName, byte[] Content, string ContentType)>? attachments =null)
+        public async Task SendBulkEmailAsync(List<string> recipientEmails, string subject, string htmlBody, List<MailAttachment>? attachments =null)
         {
             using var client = new SmtpClient();
 

@@ -1,6 +1,7 @@
 ﻿using MailSender.Model;
 using MailSender.Data;
 using Microsoft.EntityFrameworkCore;
+using MailSender.Components.Pages;
 
 
 
@@ -16,9 +17,15 @@ namespace MailSender.Data
         public DbSet<CustomerGroup> CustomerGroups {  get; set; }
         public DbSet<MailTemplate> MailTemplates { get; set; }
 
+        public DbSet<MailAttachment> MailAttachments {  get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<CustomerGroup>().HasKey(x => new { x.CustomerId, x.GroupId });
+            modelBuilder.Entity<MailTemplate>()
+                                .HasMany(x => x.MailAttachments)
+                                .WithOne()
+                                .OnDelete(DeleteBehavior.Cascade);
         }
 
     }
