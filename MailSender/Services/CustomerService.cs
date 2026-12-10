@@ -76,43 +76,44 @@ namespace MailSender.Services
             }
 
         }
-        public async Task<List<Customer>> GetCustomersByGroupId(int groupId)
+        public async Task<List<string>> GetCustomersEmailByGroupId(IReadOnlyCollection<int> groupIds)
         {
             using (var _context = _contextFactory.CreateDbContext())
             {
-                var isGroupIdExist = await _context.Groups.AnyAsync(x => x.GroupId == groupId);
+                var customers = new List<string>();
+                foreach (var group in groupIds) {
+                    var isGroupIdExist = await _context.Groups.AnyAsync(x => x.GroupId == group);
 
-                if (isGroupIdExist)
-                {
-                    throw new Exception("Group cannot be found!");
-                }
+                    if (!isGroupIdExist)
+                    {
+                        throw new Exception("Group cannot be found!");
+                    }
+                    var records = await _context.CustomerGroups.Where(x => x.GroupId == group).ToListAsync();
+                    if (records == null)
+                    {
+                        throw new Exception("This group have not any members");
+                    }
 
-                var records = await _context.CustomerGroups.Where(x => x.GroupId == groupId).ToListAsync();
-
-                if (records == null)
-                {
-                    throw new Exception("Customer already added this group!");
-                }
-
-                var customers = new List<Customer>();
-
-                foreach (var record in records)
-                {
-                    customers = await _context.Customers.Where(x => x.CustomerId == record.CustomerId).ToListAsync();
-                }
-
-
+                    foreach (var record in records)
+                    {
+                        var customer = await _context.Customers.Where(x => x.CustomerId == record.CustomerId).Select(y => y.Email).FirstOrDefaultAsync();
+                        customers.Add(customer);
+                    }
+                }               
                 return customers;
             }
 
         }
 
-        public async Task<List<string>> GetEmailsById(int id)
+        public async Task<List<string>> GetEmailsById(IReadOnlyCollection<int> ids)
         {
             using (var _context = _contextFactory.CreateDbContext())
             {
-                var emails = await _context.Customers.Where(x => x.CustomerId == id).Select(y => y.Email).ToListAsync();
-
+                var emails = new List<string>();
+                foreach (var customerId in ids){
+                    var email =  await _context.Customers.Where(x => x.CustomerId == customerId).Select(y => y.Email).FirstOrDefaultAsync();
+                    emails.Add(email);
+                }
                 return emails;
             }
         }

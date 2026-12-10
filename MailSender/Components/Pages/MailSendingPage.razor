@@ -2,6 +2,7 @@
 @rendermode InteractiveServer
 
 @using MailSender.Model
+@using MailSender.Models
 @using MailSender.Services
 @using MudBlazor
 @using MudExRichTextEditor
@@ -11,6 +12,7 @@
 @inject MailSender.Services.GroupService groupService
 @inject MailSender.Services.MailTemplateService mailTemplateService
 @inject MailSender.Services.EmailService emailService
+@inject MailSender.Services.NotificationService notificationService
 @inject IJSRuntime JS
 
 
@@ -169,7 +171,7 @@
                                 
                             </div>
                             <div class="buttons-prepare">
-                                <button type="button" class="btn-cancel">Save Draft</button>
+                                <button @onclick="ClearMailContentForm" type="button" class="btn-cancel">Cancel</button>
                                 <button type="submit" class="btn-save">Send</button>
                             </div>
 
@@ -189,8 +191,8 @@
                 <div class="mail-temp-form">
                     <h5>Mail Templates</h5>
                     <div class="search-and-new">
-                        <input class="form-control-s" type="text" @bind="searchingText" @bind:event="oninput" placeholder="Search..." @bind:after="SearchMailTemplates" />
-                        <button class="new-template-btn">+ New Template</button>
+                        <input class="search" type="text" @bind="searchingText" @bind:event="oninput" placeholder="Search..." @bind:after="SearchMailTemplates" />
+                        <button class="new-template-btn" @onclick="EnableNewTemplate">+ New Template</button>
                     </div>
                     <div>
                         @foreach (var mailTemplate in mailTemplateList)
@@ -202,11 +204,58 @@
                 </div>
 
             </div>
+            @if (paginatedResult != null)
+            {
+                <Pagination CurrentPage="@paginatedResult.CurrentPage" TotalPage="@paginatedResult.TotalPages" OnPageToShow="@GoWantedPage">
+                </Pagination>
 
-            <div class="new-mail">
-                <h5>New Mail Template</h5>
-                <EditForm class="edit-from-add" Model="@newMailTemplate" Context="myFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => AddMailTemplate())" FormName="NewMailTemplateAddingForm">
+            }
+
+    </div> 
+    @if (mailUpdate != null)
+    {
+            <MyModal ShowSaveButton=false Title="@($"Update {mailUpdate.TemplateName}")" @bind-IsVisible="isUpdateModalOpen" FormId="template-update-form">
+            <div class="update-mail">                
+                <EditForm class="edit-form-update" Model="@mailUpdate" Context="myFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => UpdateMailTemp(mailUpdate))" FormName="MailTemplateUpdatingForm">
                     <DataAnnotationsValidator />
+
+                    <div class="form-group">
+
+                        <label for="name" class="form-label">Template Name</label>
+                        <InputText id="name" @bind-Value="@mailUpdate.TemplateName" class="form-control" @bind:event="oninput" placeholder="Enter template name" />
+                    </div>
+                    <div class="form-group">
+                        <label for="subject" class="form-label">Subject</label>
+                        <InputText id="subject" @bind-Value="@mailUpdate.Subject" class="form-control" @bind:event="oninput" placeholder="Enter mail subject" />
+                    </div>
+                    <div id="template-update-editor-container" class="form-group">
+                        <label for="subject" class="form-label">Mail Content</label>
+                        <MudExRichTextEdit @ref="mailUpdateEditor"
+                                           @bind-Value="mailUpdate.TemplateText"
+                                           ValueHtmlBehavior="GetHtmlBehavior.Content"
+                                           Height="250"
+                                           Immediate="true"
+                                           Tools="@QuillPresets.Full.Tools"
+                                           Modules="@QuillPresets.Full.Modules" />
+
+                        
+                    </div>
+                    <MyMailAttachment  @bind-selectedFiles="mailUpdate.MailAttachments"></MyMailAttachment>
+                    <div class="buttons-prepare">
+                        <button type="button" @onclick="ClearMailForm" class="btn-cancel">Cancel</button>
+                        <button type="submit" class="btn-save">Save</button>
+                    </div>
+                </EditForm>
+            </div>
+
+        </MyModal>
+    }
+    @if (newMailTemplate != null)
+    {
+            <MyModal ShowSaveButton=false Title="New Mail Template" @bind-IsVisible="isNewMailModalOpen" FormId="new-template-form">
+            
+                <EditForm class="new-form" Model="@newMailTemplate" Context="newFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => AddMailTemplate())" FormName="NewMailTemplateAddingForm">
+                                        <DataAnnotationsValidator />
 
                     <div class="form-group">
 
@@ -234,54 +283,30 @@
                         <button type="button" @onclick="ClearMailForm" class="btn-cancel">Cancel</button>
                         <button type="submit" class="btn-save">Save</button>
                     </div>
+                
                 </EditForm>
-            </div>
-        </div>
-
-    </div> 
-    @if (mailUpdate != null)
-    {
-        <MyModal @bind-IsVisible="isUpdateModalOpen" FormId="template-update-form">
-            <div class="update-mail">                
-                <EditForm class="edit-from-add" Model="@mailUpdate" Context="myFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => UpdateMailTemp(mailUpdate))" FormName="MailTemplateUpdatingForm">
-                    <DataAnnotationsValidator />
-
-                    <div class="form-group">
-
-                        <label for="name" class="form-label">Template Name</label>
-                        <InputText id="name" @bind-Value="@mailUpdate.TemplateName" class="form-control" @bind:event="oninput" placeholder="Enter template name" />
-                    </div>
-                    <div class="form-group">
-                        <label for="subject" class="form-label">Subject</label>
-                        <InputText id="subject" @bind-Value="@mailUpdate.Subject" class="form-control" @bind:event="oninput" placeholder="Enter mail subject" />
-                    </div>
-                    <div id="template-update-editor-container" class="form-group">
-                        <label for="subject" class="form-label">Mail Content</label>
-                        <MudExRichTextEdit @ref="mailUpdateEditor"
-                                           @bind-Value="mailUpdate.TemplateText"
-                                           ValueHtmlBehavior="GetHtmlBehavior.Content"
-                                           Height="250"
-                                           Immediate="true"
-                                           Tools="@QuillPresets.Full.Tools"
-                                           Modules="@QuillPresets.Full.Modules" />
-
-                        
-                    </div>
-                    <MyMailAttachment @bind-selectedFiles="mailUpdate.MailAttachments"></MyMailAttachment>
-                    <div class="buttons-prepare">
-                        <button type="button" @onclick="ClearMailForm" class="btn-cancel">Cancel</button>
-                        <button type="submit" class="btn-save">Save</button>
-                    </div>
-                </EditForm>
-            </div>
+            
 
         </MyModal>
     }
-    
+
+</div>
 </div>
 
 
 
+@if (isErrorModalOpen)
+{
+    <MyErrorModal @bind-isVisible="isErrorModalOpen" Title="Error List" OnConfirm="@(() => CloseErrorModal())">
+        <ul>
+            @foreach (var error in errorList)
+            {
+                <li class="error-text">@error</li>
+            }
+        </ul>
+
+    </MyErrorModal>
+}
 
 
 @code {
@@ -300,7 +325,7 @@
     private string searchingText = string.Empty;
     private List<MailTemplate> mailTemplateList = new List<MailTemplate>();
     private int chosenMailTemplate;
-    private List<Customer> mailSendingCustomers = new();
+    private List<string> groupMails = new();
     private List<string> sendingEmails = new();
     bool _readOnly = false;
     MudExRichTextEdit Editor;
@@ -316,6 +341,15 @@
     private long maxFileSize = 1024 * 1024 * 10;
     private bool isUpdateEditorLoading = false;
     private string updateEditorContent = string.Empty;
+    private bool _isReceiversSelected = false;
+    private MailTemplate selectedMailTemplate = new();
+    private bool isNewMailModalOpen = false;
+    private PaginatedResult<MailTemplate>? paginatedResult;
+    private int currentPage = 1;
+    private string chosenOption = string.Empty;
+    private int pageSize = 4;   
+    private string chosenState = string.Empty;
+    private int searchVersion = 0;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -349,9 +383,11 @@
     }
     private async Task GetUpdatedList()
     {
+        paginatedResult = await mailTemplateService.FilteringProcesses(searchingText, chosenOption, currentPage, pageSize);
+        mailTemplateList = paginatedResult.Items;
         addedCustomers = await customerService.GetCustomersAsync();
         addedGroups = await groupService.GetGroupsAsync();
-        mailTemplateList = await mailTemplateService.GetTemplates();
+
     }
 
     private async Task SaveGroup(Group newGroup)
@@ -413,38 +449,82 @@
     }
     private async Task AddMailTemplate()
     {
-        
+        if (string.IsNullOrWhiteSpace(newMailTemplate.TemplateName))
+        {
+            isErrorModalOpen = true;
+            errorList.Add("Template name can not be empty!");
+            return;
+        }
+
         if (newMailTemplate != null)
         {           
 
             newMailTemplate.TemplateText =
                 await JS.InvokeAsync<string>("getTemplateHtml");
 
-                newMailTemplate.MailAttachments.Count();
+            newMailTemplate.MailAttachments.Count();
 
             await mailTemplateService.AddTemplate(newMailTemplate);
 
-
+            isErrorModalOpen = false;
+            errorList.Clear();
 
             ClearMailForm();
 
-            mailTemplateList =
-                await mailTemplateService.GetTemplates();
+            await GetUpdatedList();
         }
 
     }
     private void ClearMailForm()
     {
         newMailTemplate = new MailTemplate();
+        isNewMailModalOpen = false;
     }
-    private void SearchMailTemplates()
+    private void ClearMailContentForm()
     {
-        //Mail templateler arasında search yapılacak.
+        newMailTemplate = new MailTemplate();
+        mailTemplate = new();
+
+    }
+    private async Task SearchMailTemplates()
+    {
+        int currentVersion = ++searchVersion;
+        try
+        {
+            var results = await mailTemplateService.FilteringProcesses(searchingText, chosenOption, currentPage, pageSize);
+
+            if (currentVersion != searchVersion)
+                return;
+
+            mailTemplateList = results.Items;
+
+            isErrorModalOpen = false;
+            errorList.Clear();
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            if (currentVersion != searchVersion)
+                return;
+            isErrorModalOpen = true;
+            errorList.Add($"An error accured {ex}");
+        }
+        await GetUpdatedList();
     }
     private async Task ApplyTemplate()
     {
-        var selectedMailTemplate =
+
+        selectedMailTemplate =
             await mailTemplateService.GetTemplateById(chosenMailTemplate);
+        if (selectedMailTemplate == null)
+        {
+            notificationService.AddNotification(new Notification(true, 2, "Please select a template"));
+
+        }
+
+
+
 
         if (selectedMailTemplate != null)
         {
@@ -463,7 +543,9 @@
                     "loadMailTemplate",
                     selectedMailTemplate.TemplateDelta
                 );
+
             }
+
             else
             {
                 mailTemplate.TemplateText =
@@ -475,19 +557,14 @@
     private async Task SendMail()
     {
 
-        if (selectedGroups != null && selectedReceiver ==" Group")
+        if (selectedGroups.Count != 0 && selectedReceiver =="Group")
         {
-            foreach(var selectedGroup in selectedGroups)
-            {
-                mailSendingCustomers = await customerService.GetCustomersByGroupId(selectedGroup);
-            }
+            groupMails = await customerService.GetCustomersEmailByGroupId(selectedGroups);
+
         }
-        if(selectedPersons != null && selectedReceiver == "Person")
+        if(selectedPersons.Count != 0 && selectedReceiver == "Person")
         {
-            foreach(var selectedPerson in selectedPersons)
-            {
-                sendingEmails = await customerService.GetEmailsById(selectedPerson);
-            }
+            sendingEmails = await customerService.GetEmailsById(selectedPersons);             
         }
 
         _isSending = true;
@@ -495,16 +572,46 @@
 
         try
         {
-            await emailService.SendBulkEmailAsync(sendingEmails, mailTemplate.Subject, mailTemplate.TemplateText, mailTemplate.MailAttachments.ToList());
-            _statusMessage = "Tüm mailler başarıyla gönderildi!";
+            var htmlBody = await JS.InvokeAsync<string>("getMailHtml");
+
+            if (selectedReceiver == "Group")
+            {
+                _isReceiversSelected = await emailService.SendBulkEmailAsync(groupMails, mailTemplate.Subject, htmlBody, mailTemplate.MailAttachments.ToList());
+
+            }
+            else if (selectedReceiver == "Person")
+            {
+                _isReceiversSelected = await emailService.SendBulkEmailAsync(sendingEmails, mailTemplate.Subject, htmlBody, mailTemplate.MailAttachments.ToList());
+
+            }
+            if (!_isReceiversSelected)
+            {
+                _statusMessage = "Please select receiver!";
+                isErrorModalOpen = true;
+                errorList.Add(_statusMessage);
+            }
+            else
+            {
+                isErrorModalOpen = false;
+                errorList.Clear();
+                ClearMailContentForm();
+                selectedReceiver = "Group";
+            }
+
         }
         catch (Exception ex)
         {
             _statusMessage = $"Hata oluştu: {ex.Message}";
+            isErrorModalOpen = true;
+            errorList.Add(_statusMessage);
+
         }
         finally
         {
             _isSending = false;
+            groupMails.Clear();
+            sendingEmails.Clear();
+            
         }
 
     }
@@ -515,27 +622,37 @@
     }
     private async Task UpdateMailTemp(MailTemplate mailTemp)
     {
-        mailTemp.TemplateText = await JS.InvokeAsync<string>(
-        "getTemplateHtml",
-        "template-update-editor-container"
-        );
+        if (string.IsNullOrWhiteSpace(mailTemp.TemplateName))
+        {
+            isErrorModalOpen=true;
+            errorList.Add("Template name can not be empty!");
+            return;
+        }
+            mailTemp.TemplateText = await JS.InvokeAsync<string>(
+            "getTemplateHtml",
+            "template-update-editor-container"
+            );
 
-        mailTemp.TemplateDelta = await JS.InvokeAsync<string>(
-            "getTemplateDelta");
-        await mailTemplateService.UpdateTemplate(mailTemp);
+            mailTemp.TemplateDelta = await JS.InvokeAsync<string>(
+                "getTemplateDelta",
+                "template-update-editor-container"
+            );
+            await mailTemplateService.UpdateTemplate(mailTemp);
 
-        isUpdateModalOpen = false;
+            isUpdateModalOpen = false;
+            isErrorModalOpen = false;
+            errorList.Clear();
 
-        await GetUpdatedList();
+            await GetUpdatedList();
 
 
-    }
+        }
 
-    private async Task EnableEdit(MailTemplate mailEdit)
-    {
-        editingMailId = mailEdit.TemplateId;
-        mailEdit = await mailTemplateService.GetTemplateById(editingMailId);
-        mailUpdate = new MailTemplate
+        private async Task EnableEdit(MailTemplate mailEdit)
+        {
+            editingMailId = mailEdit.TemplateId;
+            mailEdit = await mailTemplateService.GetTemplateById(editingMailId);
+            mailUpdate = new MailTemplate
         {
             TemplateId=mailEdit.TemplateId,
             TemplateName=mailEdit.TemplateName,
@@ -545,12 +662,39 @@
             TemplateDelta=mailEdit.TemplateDelta
         };
 
-        updateEditorContent = string.Empty;
+            updateEditorContent = string.Empty;
 
-        isUpdateModalOpen = true;        
-        isUpdateEditorLoading = true;
-    }
+            isUpdateModalOpen = true;        
+            isUpdateEditorLoading = true;
+        }
 
+        private async Task CloseErrorModal()
+        {
+            errorList.Clear();
+            isErrorModalOpen = false;
+        }
+
+        private void EnableNewTemplate()
+        {
+            isNewMailModalOpen = true;
+        }
+
+        private async Task GoWantedPage(int wantedPageNum)
+        {
+            try
+            {
+
+                paginatedResult = await mailTemplateService.FilteringProcesses(searchingText, chosenOption, wantedPageNum, pageSize);
+                mailTemplateList = paginatedResult.Items;
+
+            }
+            catch (Exception ex)
+            {
+                errorList.Add(ex.Message);
+                isErrorModalOpen = true;
+            }
+
+        }
 
     
 }

@@ -45,12 +45,26 @@ namespace MailSender.Services
             }
         }
 
-        //public async Task<Group> GetGroupsByIdAsync(int groupId)
-        //{
-        //    using (var _context = _contextFactory.CreateDbContext())
-        //    {
-        //        return await _context.Groups.
-        //    }
-        //}
+        public async Task<Group> GetGroupById(int groupId)
+        {
+            using (var _context = _contextFactory.CreateDbContext())
+            {
+                var group =  _context.Groups.Where(x => x.GroupId == groupId).FirstOrDefault();
+                return group;
+            }
+        }
+
+        public async Task DeleteGroup(int groupId)
+        {
+            using (var _context = _contextFactory.CreateDbContext())
+            {
+                var group = _context.Groups.Where(x => x.GroupId == groupId).FirstOrDefault();
+                if(group != null)
+                {
+                    _context.Groups.Remove(group);
+                }
+                await _context.SaveChangesAsync();               
+            }
+        }
     }
-    }
+}

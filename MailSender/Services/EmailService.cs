@@ -3,6 +3,7 @@ using MailKit.Net.Smtp;
 using MailKit.Security;
 using MailSender.Model;
 using MimeKit;
+using System.Reflection.Metadata.Ecma335;
 using System.Text.RegularExpressions;
 
 
@@ -17,9 +18,10 @@ namespace MailSender.Services
         private readonly string _senderName = "Sistem Bildirimi";
         private readonly string _appPassword = "tfgxjlzzjypcpkvw"; // Normal şifre değil, Uygulama Şifresi
 
-        public async Task SendBulkEmailAsync(List<string> recipientEmails, string subject, string htmlBody, List<MailAttachment>? attachments =null)
+        public async Task<bool> SendBulkEmailAsync(List<string> recipientEmails, string subject, string htmlBody, List<MailAttachment>? attachments =null)
         {
             using var client = new SmtpClient();
+
 
         // SMTP sunucusuna bir kez bağlanıyoruz (Performans için önemli)
         await client.ConnectAsync(_smtpServer, _smtpPort, SecureSocketOptions.StartTls);
@@ -84,10 +86,10 @@ namespace MailSender.Services
                         }
                     }
 
-            
+                    if (recipientEmails.Count == 0) return false;
                     foreach (var email in recipientEmails)
                     {
-                        if (string.IsNullOrWhiteSpace(email)) continue;
+                        if (string.IsNullOrWhiteSpace(email)) return false;
 
                         var message = new MimeMessage();
                         message.From.Add(new MailboxAddress(_senderName, _senderEmail));
@@ -100,6 +102,7 @@ namespace MailSender.Services
                     }
 
                     await client.DisconnectAsync(true);
+                    return true;
         }
     }
 }

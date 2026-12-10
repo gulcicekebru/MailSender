@@ -8,7 +8,7 @@
 @inject MailSender.Services.MailTemplateService mailTemplateService
 @inject MailSender.Services.PaginationService paginationService
 
-@page "/customer"
+@page "/data-management"
 @rendermode InteractiveServer
 
 <MudPopoverProvider />
@@ -144,7 +144,7 @@
         else if (selectedTable == "Groups")
         {
             <div class="group-adding-form">
-                <h3>Add Group</h3>
+                <h3 style ="font-weight:bold">Add Group</h3>
                 <EditForm class="edit-from-add" Model="@group" Context="myFormContext" OnInvalidSubmit="@(context => AddErrorMessagetoList(context))" OnValidSubmit="@(() => AddGroup())" FormName="GroupAddingForm">
                     <DataAnnotationsValidator />
 
@@ -161,6 +161,54 @@
                 </EditForm>
             </div>
             <div class="group-table">
+                <div class="table-header">
+                    <h4 style="font-weight:bold">
+                        <i class="bi bi-database" style="color:purple"></i>
+                        Group List
+                    </h4>
+                </div>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            @foreach (var header in GroupHeaderList)
+                            {
+                                <th>
+                                    @header.HeaderName
+                                    <button id="@header.UniqueName" type="button" class="durum-butonu" data-durum="@header.ButtonBehavior"
+                                            @onclick='async () => { chosenOption = $"{header.HeaderName}{header.ButtonBehavior}"; await RefreshStudentsFilter(header.UniqueName); }'>
+                                    </button>
+                                </th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                        @foreach (var item in groupList)
+                        {
+                            <tr @key="item.GroupId">
+
+                                <td>@item.GroupName</td>                               
+                                <td>
+                                    <button class="btn-update" type="button" @onclick="@(() => EnableEditGroup(item))">Update</button>
+                                    <button class="btn-delete" type="button" @onclick="@(() => DeleteGroup(item.GroupId))">Delete</button>
+                                </td>
+
+                                <td>
+                                </td>
+                            </tr>
+                        }
+
+
+                        
+                    </tbody>
+
+                </table>
+                @if (paginatedResult != null)
+                {
+                    <Pagination CurrentPage="@paginatedResult.CurrentPage" TotalPage="@paginatedResult.TotalPages" OnPageToShow="@GoWantedPage">
+                    </Pagination>
+
+                }
 
             </div>
             
@@ -303,7 +351,15 @@
                 ButtonBehavior = buttonBehavior,
                 UniqueName = "btn-" + headerName
             });
+
+
         }
+        GroupHeaderList.Add(new TableHeaders
+        {
+            HeaderName = "Group Name",
+            ButtonBehavior = buttonBehavior,
+            UniqueName = "btn-Group Name"
+        });
 
     }
 
@@ -383,7 +439,14 @@
     {
         try
         {
-            await customerService.EnrollCustomerAsync(customerId, groupId);
+            if(selectedCustomers != null)
+            {
+                foreach(var customer in selectedCustomers)
+                {
+                    await customerService.EnrollCustomerAsync(customer, groupId);
+                }
+            }
+            
             customerAndGroupList = await customerService.GetEnrollmentsAsync();           
             isErrorModalOpen = false;
             errorList.Clear();            
@@ -489,10 +552,30 @@
         //StateHasChanged();
 
     }
+    private async Task EnableEditGroup(Group groupEdit)
+    {
+        editingId = groupEdit.GroupId;
+        var customerToEdit = await groupService.GetGroupById(editingId);
+        customerUpdate = new Customer
+        {
+            CustomerId = groupEdit.GroupId,
+            CustomerName = groupEdit.GroupName,            
+        };
+        //isModalOpen = true;
+        //StateHasChanged();
+    }
 
     private async Task DeleteRecord(int customerId)
     {
         await customerService.DeleteCustomer(customerId);
+        await GetUpdatedList();
+
+        //StateHasChanged();
+    }
+
+    private async Task DeleteGroup(int groupId)
+    {
+        await groupService.DeleteGroup(groupId);
         await GetUpdatedList();
 
         //StateHasChanged();

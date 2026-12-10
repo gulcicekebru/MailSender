@@ -37,21 +37,49 @@
 
     return true;
 };
-window.getTemplateHtml = function () {
+window.getTemplateDelta = function (containerId) {
 
     const container = document.querySelector(
-        "#template-new-editor-container .ql-container"
+        `#${containerId} .ql-container`
+    );
+
+    if (!container) {
+        throw new Error("Container bulunamadı: " + containerId);
+    }
+
+    const quill = Quill.find(container);
+
+    if (!quill) {
+        throw new Error("Quill editörü bulunamadı: " + containerId);
+    }
+
+    return JSON.stringify(quill.getContents());
+};
+window.getMailHtml = function () {
+    const container = document.querySelector(
+        "#mail-editor-container .ql-container"
     );
 
     const quill = Quill.find(container);
 
     return quill.root.innerHTML;
 };
-window.getTemplateDelta = function () {
+
+window.getTemplateHtml = function (containerId) {
+
     const container = document.querySelector(
-        "#template-update-editor-container .ql-container"
+        `#${containerId} .ql-container`
     );
+
+    if (!container) {
+        throw new Error("Container bulunamadı: " + containerId);
+    }
+
     const quill = Quill.find(container);
 
-    return JSON.stringify(quill.getContents());
+    if (!quill) {
+        throw new Error("Quill editörü bulunamadı: " + containerId);
+    }
+
+    return quill.root.innerHTML;
 };

@@ -17,11 +17,14 @@
 </head>
 
 <body>
-    <Routes />
+    <Routes @rendermode="InteractiveServer" />
     <ReconnectModal />
-    <script src="@Assets["_framework/blazor.web.js"]"></script>
     <script src="_content/MudBlazor/MudBlazor.min.js"></script>
     <script src="/js/mailEditor.js"></script>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    
+
+       
 </body>
 
 </html>

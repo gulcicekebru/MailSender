@@ -1,0 +1,63 @@
+﻿@implements IDisposable
+
+@using MailSender.Components.Pages
+@using MailSender.Models
+@* 
+NotificationService içerisindeki bildirimleri okumak.
+foreach ile TostNotification component'lerini oluşturmak.
+Service içerisinde yeni bildirim eklendiğinde kendisini yeniden render etmek. *@
+@inject MailSender.Services.NotificationService notificationService
+
+
+<div class="outer-div" style="display:flex;
+                flex-direction:column;
+                position:fixed;
+                top:55px;
+                right:0;
+                padding-bottom:100px;
+                gap:10px;">
+        @foreach (var notification in notificationService.NotificationList)
+        {
+        <ToastNotification @key="notification" IsVisible="@notification.IsVisible" IsVisibleChanged="@(value => HandleVisibiltyChanged(notification, value))" NotificationText="@notification.NotificationText"
+                        NotificationType="notification.NotificationType"
+            ></ToastNotification>
+
+            //bind-IsVisible yazmak aşağıdakini yazmak aslında
+            //IsVisible ="notification.IsVisible"
+            //IsVisibleChanged = "@(value => notification.IsVisible = value)"
+
+            //artık bind-IsVisible yerine IsVisibleChanged ile notification'ın durumu değişti mi false oldu mu?
+            //diye bakacağız buna göre de HandleVisibiltyChanged metoduna bakıp eğer false ise yani kapanmış ise 
+            //listeden sileceğiz.
+        }
+</div>
+
+@code {
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        notificationService.NotificationAction += RefreshUI;
+    }
+
+
+    private void RefreshUI()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        notificationService.NotificationAction -= RefreshUI;
+    }
+
+    private void HandleVisibiltyChanged(Notification notification, bool isVisible)
+    {
+        notification.IsVisible = isVisible;
+        if (notification.IsVisible == false)
+        {
+            notificationService.RemoveNotification(notification);
+        }
+    }
+
+}

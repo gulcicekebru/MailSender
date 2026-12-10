@@ -19,6 +19,7 @@ builder.Services.AddScoped<GroupService>();
 builder.Services.AddScoped<MailTemplateService>();
 builder.Services.AddScoped<PaginationService>();
 builder.Services.AddScoped<EmailService>();
+builder.Services.AddScoped<NotificationService>();
 
 
 var app = builder.Build();
