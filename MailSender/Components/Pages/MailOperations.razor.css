@@ -1,0 +1,93 @@
+﻿.main-div {
+    flex: 2;
+      
+    border-color: lightgray;
+    border-radius: 20px;
+}
+h3 {
+    font-family: Arial;
+    font-weight: bold;
+}
+.header-div {
+    flex: 1;
+    
+}
+.mail-sablon {
+    display: flex;
+    flex-direction: row;
+    padding-top: 20px;
+}
+.mail-temp-icon {
+    width: 30px;
+    font-size: xx-large;
+    padding-left: 20px;
+}
+.mail-temp-form {
+    padding-top:20px;
+    flex: 1;
+    padding-right: 20px;
+    padding-left: 20px;
+    border:solid;
+    border-color:lightgray;
+    border-radius:20px;
+    padding-bottom: 30px;
+    margin-bottom: 20px;
+}
+.search-and-new {
+    display: flex;
+    flex-direction: row;
+}
+.search {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border-style: solid;
+    border-color: gray;
+    flex: 10;
+}
+.new-template-btn {
+    flex: 8;
+    margin-left: 200px;
+    border: solid;
+    border-color: lightgray;
+    border-radius: 10px;
+    color: white;
+    background-color: purple;
+}
+.template-list{
+    margin-bottom:20px;
+}
+.form-label {
+    flex: 2;
+    /*margin-right:40px;*/
+    margin-top: 20px;
+    font-weight: bold;
+    flex-shrink: 0;
+    gap: 10px 15px;
+}
+.form-control {
+    flex: 8;
+    /*margin-right:40px;*/
+    margin-top: 20px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: row;
+    margin-bottom: 10px;
+    grid-template-columns: max-content 250px;
+    align-items: center;
+    gap: 15px;
+}
+
+    .form-group .form-label {
+        flex: 0 0 120px;
+        margin-bottom: 0;
+    }
+
+    .form-group .form-control {
+        flex: 1;
+        min-width: 0;
+    }
+

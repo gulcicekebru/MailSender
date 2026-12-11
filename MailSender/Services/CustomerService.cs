@@ -183,7 +183,12 @@ namespace MailSender.Services
         {
             using (var _context = _contextFactory.CreateDbContext())
             {
-                var tempList = _context.Customers.AsQueryable();
+
+                var tempList = _context.Customers
+                                .Include(x => x.CustomerGroups)
+                                .ThenInclude(x => x.Group)
+                                .AsQueryable();
+                
 
                 if (!string.IsNullOrWhiteSpace(searchText))
                 {
@@ -211,7 +216,10 @@ namespace MailSender.Services
 
                 }
 
+
                 return await _paginationService.CalculatePagination(tempList, pageNumber, pageSize);
+                
+
 
             }
         }

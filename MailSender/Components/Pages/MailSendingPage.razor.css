@@ -265,22 +265,6 @@ h6 {
 
 
 }
-.mail-sablon {
-    display:flex;
-    flex-direction:row;
-    padding-top:20px;
-}
-.mail-temp-icon{
-    width:30px;
-    font-size:xx-large;
-    padding-left:20px;
-}
-.mail-temp-form{
-    margin-left:40px;
-    flex:1;
-    padding-right:20px;
-    padding-bottom:30px;
-}
 .search {
     padding: 10px 20px;
     border-radius: 10px;
@@ -288,20 +272,8 @@ h6 {
     border-color: gray;
     flex: 10;
 }
-.new-template-btn{
-    flex:8;
-    margin-left:200px;
-    border:solid;
-    border-color: lightgray;
-    border-radius:10px;
-    color:white;
-    background-color:purple;
-    
-}
-.search-and-new{
-    display:flex;
-    flex-direction:row;
-}
+
+
 .new-mail{
     border:solid;
     border-color: lightgray;

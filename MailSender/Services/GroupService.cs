@@ -1,6 +1,7 @@
 ﻿using MailSender.Data;
 using MailSender.Model;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Dynamic.Core;
 
 namespace MailSender.Services
 {
@@ -53,6 +54,19 @@ namespace MailSender.Services
                 return group;
             }
         }
+
+        public async Task<List<string>> GetGroupsNameById(int customerId)
+        {
+            using (var _context = _contextFactory.CreateDbContext())
+            {
+
+                return await _context.CustomerGroups
+                    .Where(x => x.CustomerId == customerId)
+                    .Select(x => x.Group.GroupName)
+                    .ToListAsync();
+            }
+        }
+
 
         public async Task DeleteGroup(int groupId)
         {
